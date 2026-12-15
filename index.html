@@ -14,14 +14,18 @@
     :root {
       --bg: #121417;
       --surface: #1b1f24;
-      --surface-hover: #252a32;
+      --surface-2: #22272e;
+      --surface-hover: #282e37;
       --border: #2e343d;
       --text: #eceff4;
       --text-muted: #8b949e;
       --accent: #d4a359;
       --accent-dim: rgba(212, 163, 89, 0.15);
       --danger: #e06c75;
+      --danger-dim: rgba(224, 108, 117, 0.15);
       --success: #98c379;
+      --success-dim: rgba(152, 195, 121, 0.15);
+      --info: #61afef;
       --radius: 12px;
     }
 
@@ -39,7 +43,7 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       padding-bottom: env(safe-area-inset-bottom);
     }
@@ -53,7 +57,7 @@
       background: var(--bg);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
 
     .tabs {
@@ -93,7 +97,7 @@
 
     main {
       flex: 1;
-      padding: 12px 14px;
+      padding: 12px 14px 24px;
       display: flex;
       flex-direction: column;
     }
@@ -157,7 +161,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 3px 6px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color-scheme: dark;
     }
 
@@ -183,7 +187,7 @@
     }
 
     .selected-memo-preview {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -227,7 +231,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      max-height: 92px;
+      max-height: 88px;
       overflow-y: auto;
     }
 
@@ -255,7 +259,7 @@
       gap: 6px;
     }
 
-    input[type="text"], textarea {
+    input[type="text"], input[type="number"], textarea {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -265,7 +269,7 @@
       font-size: 0.85rem;
     }
 
-    input[type="text"]:focus, textarea:focus, .native-amount-input:focus {
+    input:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
     }
@@ -302,12 +306,47 @@
       color: var(--text-muted);
     }
 
-    /* 直前履歴バー */
+    /* 前借りチケット＆直前履歴バー */
+    .ticket-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+    }
+
+    .ticket-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ticket-btn.active {
+      background: var(--danger-dim);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .ticket-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
     .recent-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
       background: var(--surface);
       padding: 6px 10px;
@@ -327,7 +366,7 @@
       color: var(--danger);
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -346,7 +385,7 @@
       color: var(--text);
       font-size: 1.3rem;
       font-weight: 600;
-      padding: 12px 0;
+      padding: 11px 0;
       border-radius: 10px;
       cursor: pointer;
       user-select: none;
@@ -379,11 +418,16 @@
       width: 100%;
     }
 
+    .submit-btn.ticket-mode {
+      background: var(--danger);
+      color: #fff;
+    }
+
     .submit-btn:active {
       opacity: 0.85;
     }
 
-    /* 統計・データ画面共通 */
+    /* 統計・データ画面共通カード */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -394,16 +438,88 @@
     .card-title {
       font-size: 0.8rem;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       font-weight: 600;
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 祝砲・ミッションバナー */
+    .banner-celebrate {
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.25), rgba(152, 195, 121, 0.2));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .banner-mission {
+      background: var(--danger-dim);
+      border: 1px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .mini-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-btn.accent {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* プログレスバー */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill.success { background: var(--success); }
+    .progress-fill.danger { background: var(--danger); }
+
+    .target-editor {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .target-editor.open {
+      display: flex;
     }
 
     .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .kpi-box {
@@ -413,27 +529,80 @@
       border: 1px solid var(--border);
     }
 
-    .kpi-label { font-size: 0.72rem; color: var(--text-muted); }
-    .kpi-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 0.72rem; margin-top: 3px; color: var(--text-muted); }
+    .kpi-label { font-size: 0.7rem; color: var(--text-muted); }
+    .kpi-val { font-size: 1.1rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.7rem; margin-top: 3px; color: var(--text-muted); line-height: 1.3; }
     .up { color: var(--danger); }
     .down { color: var(--success); }
+    .gold { color: var(--accent); }
+
+    /* 4象限・月次バーチャート */
+    .quad-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quad-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+    }
+
+    .chart-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 110px;
+      padding-top: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .chart-bars {
+      width: 100%;
+      max-width: 28px;
+      display: flex;
+      flex-direction: column-reverse;
+      border-radius: 4px 4px 0 0;
+      overflow: hidden;
+    }
+
+    .bar-daily { background: var(--info); width: 100%; }
+    .bar-special { background: var(--accent); width: 100%; }
+
+    .chart-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-variant-numeric: tabular-nums;
     }
 
     th, td {
       text-align: right;
-      padding: 7px 4px;
+      padding: 7px 3px;
       border-bottom: 1px solid var(--border);
     }
 
     th:first-child, td:first-child { text-align: left; }
-    th { color: var(--text-muted); font-weight: 600; font-size: 0.72rem; }
+    th { color: var(--text-muted); font-weight: 600; font-size: 0.68rem; }
 
     .action-btn {
       width: 100%;
@@ -456,7 +625,7 @@
 
     .bulk-area {
       background: var(--bg);
-      min-height: 110px;
+      min-height: 105px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.8rem;
       line-height: 1.45;
@@ -464,7 +633,7 @@
     }
 
     .hint-text {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       line-height: 1.4;
     }
@@ -481,7 +650,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       padding: 7px 9px;
       background: var(--bg);
       border-radius: 6px;
@@ -490,9 +659,20 @@
 
     .log-memo {
       color: var(--text-muted);
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       margin-left: 4px;
     }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .tag-ticket { background: var(--danger-dim); color: var(--danger); border: 1px solid var(--danger); }
+    .tag-amort { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
   </style>
 </head>
 <body>
@@ -535,6 +715,12 @@
     <!-- カテゴリ別過去金額チップ ＋ ざっくり加算ボタン ＋ キーモード切替 -->
     <div id="quick-strip" class="quick-strip"></div>
 
+    <!-- 年3回限定 公式前借りチケット切替 -->
+    <div class="ticket-toggle-row">
+      <span id="ticket-status-hint" style="color:var(--text-muted);">特別枠の購入時：自動分割 or チケット</span>
+      <button type="button" id="ticket-toggle-btn" class="ticket-btn">🎫 前借りチケット使用 (残3/3)</button>
+    </div>
+
     <div id="recent-bar" class="recent-bar" style="display:none;">
       <span id="recent-text" class="recent-text"></span>
       <button id="undo-btn" class="undo-btn">取消</button>
@@ -561,49 +747,164 @@
 
   <!-- 2. 統計分析タブ -->
   <section id="view-stats" class="view">
+    <!-- 完済お祝いバナー -->
+    <div id="celebrate-banner" class="banner-celebrate" style="display:none;">
+      <div style="font-size:0.82rem; line-height:1.4;">
+        <strong style="color:var(--accent);">🎉 裏負債 完済おめでとうございます！</strong><br>
+        <span style="color:var(--text);">負債が¥0になりました。ここからの黒字は100%軍資金へ直行します。</span>
+      </div>
+      <button id="dismiss-celebrate-btn" class="mini-btn accent">OK</button>
+    </div>
+
+    <!-- ③ 公式前借りミッション中バナー -->
+    <div id="mission-banner" class="banner-mission" style="display:none;"></div>
+
+    <!-- 🎯 ターゲット＆軍資金プール（機会費用メーター ＋ 二重帳簿） -->
     <div class="card">
       <div class="card-title">
-        <span>今月のサマリー（日常 vs 特別枠分離）</span>
-        <span id="current-month-label"></span>
+        <span id="target-header-title">🎯 ターゲット：次の特別枠 (¥25,000)</span>
+        <button id="toggle-target-edit-btn" class="mini-btn accent">目標設定</button>
       </div>
-      <div class="kpi-grid">
-        <div class="kpi-box">
-          <div class="kpi-label">今月 総支出</div>
-          <div id="kpi-total" class="kpi-val">¥0</div>
-          <div id="kpi-count" class="kpi-sub">0件</div>
+
+      <div style="display:flex; justify-content:space-between; align-items:baseline;">
+        <div>
+          <span style="font-size:0.72rem; color:var(--text-muted);">軍資金プール残高</span>
+          <div id="war-chest-val" style="font-size:1.35rem; font-weight:700; color:var(--accent);">¥0</div>
         </div>
-        <div class="kpi-box">
-          <div class="kpi-label">日常ベースライン（外れ値除）</div>
-          <div id="kpi-base" class="kpi-val">¥0</div>
-          <div id="kpi-base-diff" class="kpi-sub">過去月中央値比 --</div>
+        <div style="text-align:right;">
+          <span id="target-pct-val" style="font-size:0.95rem; font-weight:700;">0%</span>
+          <div id="target-rem-val" style="font-size:0.72rem; color:var(--text-muted);">あと ¥25,000</div>
         </div>
-        <div class="kpi-box">
-          <div class="kpi-label">日常ペース 月末着地予測</div>
-          <div id="kpi-forecast" class="kpi-val">¥0</div>
-          <div id="kpi-forecast-note" class="kpi-sub">日割り線形予測</div>
+      </div>
+
+      <div class="progress-track">
+        <div id="target-progress-fill" class="progress-fill" style="width:0%;"></div>
+      </div>
+
+      <!-- 機会費用メーター（純ノイズがターゲットの何％を奪ったか） -->
+      <div id="opp-cost-box" style="background:var(--bg); padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-size:0.76rem; margin-top:6px;">
+        今月の純ノイズ（メモなし少額）：<strong class="up">¥0</strong> ＝ ターゲットの <strong>0.0%</strong> を消費
+      </div>
+
+      <!-- ① スプリット償還・二重帳簿ステータス -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; font-size:0.73rem;">
+        <div style="background:var(--bg); padding:7px 9px; border-radius:7px; border:1px solid var(--border);">
+          <div style="color:var(--text-muted);">表示収支 (ソフトキャップ)</div>
+          <div id="soft-cap-display" style="font-weight:700; margin-top:2px;">¥0</div>
         </div>
-        <div class="kpi-box">
-          <div class="kpi-label">1回あたり中央値 / IQR</div>
-          <div id="kpi-median" class="kpi-val">¥0</div>
-          <div id="kpi-iqr" class="kpi-sub">IQR: ¥0</div>
+        <div style="background:var(--bg); padding:7px 9px; border-radius:7px; border:1px solid var(--border);">
+          <div style="color:var(--text-muted);">裏負債 (50%スプリット返済)</div>
+          <div id="shadow-debt-display" style="font-weight:700; margin-top:2px;">¥0（チケット残 3/3）</div>
+        </div>
+      </div>
+
+      <!-- インラインターゲット設定エディタ -->
+      <div id="target-editor" class="target-editor">
+        <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:6px;">
+          <input type="text" id="target-name-input" placeholder="目標名（例：ABK6 1985）" />
+          <input type="number" id="target-amt-input" placeholder="目標金額" />
+        </div>
+        <div id="target-presets-row" class="quick-strip"></div>
+        <div style="display:flex; gap:6px;">
+          <button id="save-target-btn" class="mini-btn accent" style="flex:1; padding:7px;">目標を保存</button>
+          <button id="achieve-target-btn" class="mini-btn" style="padding:7px; color:var(--success);">🎯 達成リセット</button>
         </div>
       </div>
     </div>
 
+    <!-- 🛡️ 予算18,000円防衛コックピット -->
     <div class="card">
       <div class="card-title">
-        <span>カテゴリ別統計（金額降順・パレート）</span>
-        <span>CV = 変動係数</span>
+        <span>🛡️ 月18,000円 防衛コックピット</span>
+        <span id="current-month-label"></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">今月の有効基本枠（②減価償却後）</div>
+          <div id="kpi-eff-allowance" class="kpi-val">¥18,000</div>
+          <div id="kpi-amort-note" class="kpi-sub">分割控除: ¥0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">1日あたり許容残額 (Safe-to-Spend)</div>
+          <div id="kpi-daily-safe" class="kpi-val">¥600/日</div>
+          <div id="kpi-xday" class="kpi-sub">枯渇予測: 余裕あり</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">日常ベースライン（特別枠除）</div>
+          <div id="kpi-base" class="kpi-val">¥0</div>
+          <div id="kpi-forecast" class="kpi-sub">月末着地予測: ¥0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">年間累計収支（基準 ¥18,000×月）</div>
+          <div id="kpi-ytd-net" class="kpi-val">¥0</div>
+          <div id="kpi-total-all" class="kpi-sub">今月総支出(特別含): ¥0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🔍 ノイズ vs シグナル 4象限＆行動指標 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🔍 ノイズ vs シグナル診断</span>
+        <span id="noise-thresh-label">純ノイズ閾値: ¥1,500以下</span>
+      </div>
+
+      <div class="quad-grid">
+        <div class="quad-item">
+          <div style="color:var(--danger); font-weight:600;">① 純ノイズ (メモ無少額)</div>
+          <div id="q-pure-noise" style="font-weight:700; margin-top:2px;">¥0 (0件)</div>
+        </div>
+        <div class="quad-item">
+          <div style="color:var(--info); font-weight:600;">② 自覚的小額 (メモ有)</div>
+          <div id="q-mindful-small" style="font-weight:700; margin-top:2px;">¥0 (0件)</div>
+        </div>
+        <div class="quad-item">
+          <div style="color:var(--text-muted); font-weight:600;">③ 中間日常支出</div>
+          <div id="q-mid-daily" style="font-weight:700; margin-top:2px;">¥0 (0件)</div>
+        </div>
+        <div class="quad-item">
+          <div style="color:var(--accent); font-weight:600;">④ シグナル (特別枠)</div>
+          <div id="q-signal" style="font-weight:700; margin-top:2px;">¥0 (0件)</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-top:8px;">
+        <div class="kpi-box">
+          <div class="kpi-label">メリハリ度 (支出集中スコア)</div>
+          <div id="kpi-gini-score" class="kpi-val">-- 点</div>
+          <div id="kpi-gini-note" class="kpi-sub">一点豪華 vs 小銭溶かし</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">今月 ノーマネーデー (NMD)</div>
+          <div id="kpi-nmd" class="kpi-val">0日 (0%)</div>
+          <div id="kpi-median-iqr" class="kpi-sub">中央値 ¥0 / IQR ¥0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📈 月別推移グラフ（日常ベース vs 特別枠） -->
+    <div class="card">
+      <div class="card-title">
+        <span>📈 月別推移（青:日常 / 金:特別枠）</span>
+        <span>直近6ヶ月</span>
+      </div>
+      <div id="monthly-chart" class="chart-box"></div>
+    </div>
+
+    <!-- 📊 カテゴリ別パレート・CV・年間機会費用インパクト -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 カテゴリ別統計＆年換算インパクト</span>
+        <span>金額降順</span>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>カテゴリ</th>
-              <th>合計</th>
-              <th>累積%</th>
-              <th>中央値</th>
-              <th>CV</th>
+              <th>合計(累積%)</th>
+              <th>中央値/CV</th>
+              <th>年換算(目標比)</th>
             </tr>
           </thead>
           <tbody id="cat-stats-body"></tbody>
@@ -611,10 +912,11 @@
       </div>
     </div>
 
+    <!-- 💎 特別枠・シグナル購入履歴 -->
     <div class="card">
       <div class="card-title">
-        <span>特別枠・高額スパイク判定ログ</span>
-        <span id="outlier-threshold-label"></span>
+        <span>💎 特別枠・シグナル履歴</span>
+        <span id="outlier-threshold-label">閾値: ¥5,000超</span>
       </div>
       <div id="outlier-list" class="log-list"></div>
     </div>
@@ -622,11 +924,10 @@
 
   <!-- 3. データ管理タブ -->
   <section id="view-data" class="view">
-    <!-- 過去データ一括テキスト登録 -->
     <div class="card" style="display:flex; flex-direction:column; gap:8px;">
       <div class="card-title"><span>過去データ一括テキスト登録</span><span>1行1件</span></div>
       <div class="hint-text">
-        「日付 カテゴリ 金額 メモ(任意)」をスペースまたはカンマ区切りで入力：<br>
+        「日付 カテゴリ 金額 メモ(任意)」をスペースまたはカンマ区切りで入力（末尾に <code>#ticket</code> でチケット扱い）：<br>
         例：<code>2026-11-28 酒・コニャック 23500 ポールジロー1974</code> / <code>12/05 おやつ 300</code>
       </div>
       <textarea id="bulk-text-input" class="bulk-area" placeholder="2026-11-28 酒・コニャック 23500 ポールジロー1974&#10;12/05 おやつ 300&#10;12/10 コーヒー 2000 ゲイシャ"></textarea>
@@ -656,16 +957,37 @@
 
 <script>
   // ==========================================
-  // 0. 改造用パラメータ設定
+  // 0. 改造用パラメータ設定（全ルールをここに集約）
   // ==========================================
   const CONFIG = {
     STORAGE_KEY: "log_ledger_records_v1",
     BACKUP_COUNT_KEY: "log_ledger_since_backup_v1",
     KEYPAD_MODE_KEY: "log_ledger_keypad_mode_v1",
+    TARGET_KEY: "log_ledger_target_v1",
+    CELEBRATE_ACK_KEY: "log_ledger_celebrate_ack_v1",
+
     DEFAULT_CATEGORIES: ["おやつ", "コーヒー", "酒・コニャック", "食事", "日用品", "書籍", "交通"],
-    QUICK_ADD_STEPS: [100, 500, 1000, 5000, 10000], // ざっくり加算ボタン
+    QUICK_ADD_STEPS: [100, 500, 1000, 5000, 10000],
+
+    // 予算・二重帳簿パラメータ（①・②・③）
+    MONTHLY_ALLOWANCE: 18000,        // 月間の基本枠
+    CARRYOVER_MIN_FLOOR: -9000,      // ① ソフトキャップの視覚的マイナス下限
+    SPLIT_REPAY_RATIO: 0.5,          // ① 黒字時の裏負債返済割合（50%返済 : 50%軍資金）
+    AMORTIZATION_MONTHS: 6,          // ② 特別枠不足分の自動分割調整月数
+    MIN_EFFECTIVE_ALLOWANCE: 3000,   // ② 分割控除後の月間最低保証枠
+    ANNUAL_TICKETS: 3,               // ③ 年間公式前借りチケット枚数（翌年繰越なし）
+
+    // 外れ値（シグナル）＆ノイズ判定パラメータ
     OUTLIER_IQR_MULTIPLIER: 1.5,
     OUTLIER_MIN_FLOOR: 5000,
+    NOISE_FIXED_DEFAULT: 1500,       // 初期の純ノイズ金額上限
+    NOISE_CLAMP_MIN: 800,            // 動的純ノイズ閾値の下限
+    NOISE_CLAMP_MAX: 2000,           // 動的純ノイズ閾値の上限
+    MISSION_NOISE_THRESHOLD: 500,    // ③ ミッション発動中の厳格純ノイズ閾値
+    NOISE_EXEMPT_CATEGORIES: ["交通"],
+
+    DEFAULT_TARGET_NAME: "次の特別枠",
+    DEFAULT_TARGET_AMOUNT: 25000,
     BACKUP_REMIND_COUNT: 10
   };
 
@@ -694,9 +1016,16 @@
   let records = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || "[]");
   let sinceBackup = Number(localStorage.getItem(CONFIG.BACKUP_COUNT_KEY) || "0");
   let useNativeKeyboard = localStorage.getItem(CONFIG.KEYPAD_MODE_KEY) === "native";
+  let targetConfig = JSON.parse(localStorage.getItem(CONFIG.TARGET_KEY) || "null") || {
+    name: CONFIG.DEFAULT_TARGET_NAME,
+    amount: CONFIG.DEFAULT_TARGET_AMOUNT
+  };
+  let celebratedSignature = localStorage.getItem(CONFIG.CELEBRATE_ACK_KEY) || "";
+
   let selectedCategory = CONFIG.DEFAULT_CATEGORIES[0];
   let currentAmountStr = "0";
   let pinDate = false;
+  let useTicketNext = false;
   let lastAddedId = null;
 
   function saveRecords() {
@@ -704,6 +1033,10 @@
     localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(records));
     localStorage.setItem(CONFIG.BACKUP_COUNT_KEY, String(sinceBackup));
     updateBackupBadge();
+  }
+
+  function saveTargetConfig() {
+    localStorage.setItem(CONFIG.TARGET_KEY, JSON.stringify(targetConfig));
   }
 
   function updateBackupBadge() {
@@ -725,12 +1058,26 @@
     return formatLocalDate(ts).slice(0, 7);
   }
 
-  // YYYY-MM-DD をローカル時刻のタイムスタンプへ変換（今日なら現在時刻）
+  function nextMonthKey(ym) {
+    const [y, m] = ym.split("-").map(Number);
+    const ny = m === 12 ? y + 1 : y;
+    const nm = m === 12 ? 1 : m + 1;
+    return `${ny}-${String(nm).padStart(2, "0")}`;
+  }
+
+  function listMonthsBetween(startYm, endYm) {
+    const res = [];
+    let cur = startYm;
+    while (cur <= endYm) {
+      res.push(cur);
+      cur = nextMonthKey(cur);
+    }
+    return res;
+  }
+
   function dateStrToTimestamp(dateStr) {
     const todayStr = formatLocalDate(Date.now());
-    if (!dateStr || dateStr === todayStr) {
-      return Date.now();
-    }
+    if (!dateStr || dateStr === todayStr) return Date.now();
     const [y, m, d] = dateStr.split("-").map(Number);
     return new Date(y, m - 1, d, 12, 0, 0).getTime();
   }
@@ -742,7 +1089,7 @@
   }
 
   // ==========================================
-  // 3. 統計ユーティリティ
+  // 3. 統計ユーティリティ（分位点・ジニ係数・CV）
   // ==========================================
   function quantile(sortedArr, q) {
     if (!sortedArr.length) return 0;
@@ -770,8 +1117,270 @@
     return { sum, mean, median, q1, q3, iqr, sd, cv };
   }
 
+  function calcGini(values) {
+    if (values.length < 2) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const n = sorted.length;
+    const sum = sorted.reduce((a, b) => a + b, 0);
+    if (sum === 0) return 0;
+    let weightedSum = 0;
+    sorted.forEach((v, i) => {
+      weightedSum += (i + 1) * v;
+    });
+    return (2 * weightedSum) / (n * sum) - (n + 1) / n;
+  }
+
   // ==========================================
-  // 4. UIレンダリング：入力画面
+  // 4. 行動経済学エンジン（①スプリット償還・②自動減価償却・③チケット）
+  // ==========================================
+  function computeLedgerModel() {
+    const now = new Date();
+    const curMonth = getMonthKey(now.getTime());
+    const curYear = String(now.getFullYear());
+    const daysInCurMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const elapsedDays = Math.max(1, now.getDate());
+    const remainingDays = Math.max(1, daysInCurMonth - now.getDate() + 1);
+
+    // 1. 外れ値（シグナル）閾値の算出
+    const allAmounts = records.map(r => r.amount);
+    const overall = calcStats(allAmounts);
+    const outlierThreshold = allAmounts.length >= 4
+      ? Math.max(CONFIG.OUTLIER_MIN_FLOOR, Math.round(overall.q3 + CONFIG.OUTLIER_IQR_MULTIPLIER * overall.iqr))
+      : CONFIG.OUTLIER_MIN_FLOOR;
+
+    // 2. 日常支出と特別枠（シグナル）の分離
+    const isSpecial = (r) => Boolean(r.isTicket) || r.amount > outlierThreshold;
+    const dailyRecords = records.filter(r => !isSpecial(r));
+    const specialRecords = records.filter(r => isSpecial(r));
+
+    // 3. 基本純ノイズ閾値（ハイブリッド）
+    const dailyStats = calcStats(dailyRecords.map(r => r.amount));
+    const baseNoiseThreshold = dailyRecords.length >= 15
+      ? Math.min(CONFIG.NOISE_CLAMP_MAX, Math.max(CONFIG.NOISE_CLAMP_MIN, Math.round(dailyStats.median)))
+      : CONFIG.NOISE_FIXED_DEFAULT;
+
+    // 4. 時系列月次シミュレーション（データ存在月から今月まで）
+    const startMonth = records.length > 0 ? getMonthKey(records[0].timestamp) : curMonth;
+    const months = listMonthsBetween(startMonth, curMonth);
+
+    let warChest = 0;          // 軍資金プール残高
+    let shadowDebt = 0;        // ① 裏負債（厳密負債）
+    let hadAnyDebt = false;    // 過去に一度でも負債が発生したか
+    let debtPaidEvents = 0;    // 完済回数
+    let unscheduledAmort = 0;  // ② まだ各月へ割り当て待ちの特別枠不足残高
+    const monthlyDeductions = {}; // YYYY-MM -> ②による控除額
+    const ticketsByYear = {};  // YYYY -> 使用済みチケット数
+    const monthlySummary = [];
+
+    const addAmortizationFromNextMonth = (fromYm, shortfall) => {
+      if (shortfall <= 0) return;
+      let rem = shortfall;
+      let targetYm = nextMonthKey(fromYm);
+      const perMonth = Math.ceil(shortfall / CONFIG.AMORTIZATION_MONTHS);
+      const maxCapPerMonth = CONFIG.MONTHLY_ALLOWANCE - CONFIG.MIN_EFFECTIVE_ALLOWANCE;
+
+      for (let i = 0; i < 36 && rem > 0; i++) {
+        const already = monthlyDeductions[targetYm] || 0;
+        const room = Math.max(0, maxCapPerMonth - already);
+        if (room > 0) {
+          const take = Math.min(rem, perMonth, room);
+          monthlyDeductions[targetYm] = already + take;
+          rem -= take;
+        }
+        targetYm = nextMonthKey(targetYm);
+      }
+      if (rem > 0) shadowDebt += rem;
+    };
+
+    months.forEach((ym) => {
+      const mRecords = records.filter(r => getMonthKey(r.timestamp) === ym);
+      const mDaily = mRecords.filter(r => !isSpecial(r));
+      const mSpecial = mRecords.filter(r => isSpecial(r));
+
+      const mDailySum = mDaily.reduce((s, r) => s + r.amount, 0);
+      const mSpecialSum = mSpecial.reduce((s, r) => s + r.amount, 0);
+
+      const deduction = monthlyDeductions[ym] || 0;
+      const effectiveAllowance = Math.max(CONFIG.MIN_EFFECTIVE_ALLOWANCE, CONFIG.MONTHLY_ALLOWANCE - deduction);
+
+      // 今月は日割りチャージ、過去月は満額チャージ
+      const earnedAllowance = ym === curMonth
+        ? Math.round(effectiveAllowance * (elapsedDays / daysInCurMonth))
+        : effectiveAllowance;
+
+      // 当月の日常収支
+      const dailyNet = earnedAllowance - mDailySum;
+      if (dailyNet >= 0) {
+        if (shadowDebt > 0) {
+          // ① スプリット償還：黒字の50%を裏負債返済、残りを軍資金へ
+          const half = Math.floor(dailyNet * CONFIG.SPLIT_REPAY_RATIO);
+          if (half >= shadowDebt) {
+            const leftOver = dailyNet - shadowDebt;
+            shadowDebt = 0;
+            warChest += leftOver;
+            debtPaidEvents++;
+          } else {
+            shadowDebt -= half;
+            warChest += (dailyNet - half);
+          }
+        } else {
+          warChest += dailyNet;
+        }
+      } else {
+        shadowDebt += Math.abs(dailyNet);
+        hadAnyDebt = true;
+      }
+
+      // 当月の特別枠処理（② 自動分割調整 or ③ チケット前借り）
+      mSpecial.forEach((sp) => {
+        const yr = ym.slice(0, 4);
+        if (sp.isTicket) {
+          ticketsByYear[yr] = (ticketsByYear[yr] || 0) + 1;
+          const usedPool = Math.min(warChest, sp.amount);
+          warChest -= usedPool;
+          const shortfall = sp.amount - usedPool;
+          if (shortfall > 0) {
+            shadowDebt += shortfall;
+            hadAnyDebt = true;
+          }
+        } else {
+          const usedPool = Math.min(warChest, sp.amount);
+          warChest -= usedPool;
+          const shortfall = sp.amount - usedPool;
+          if (shortfall > 0) {
+            addAmortizationFromNextMonth(ym, shortfall);
+          }
+        }
+      });
+
+      monthlySummary.push({
+        ym,
+        dailySum: mDailySum,
+        specialSum: mSpecialSum,
+        effectiveAllowance,
+        deduction
+      });
+    });
+
+    // チケット残数・ミッション状態判定
+    const ticketsUsedThisYear = ticketsByYear[curYear] || 0;
+    const ticketsRemaining = Math.max(0, CONFIG.ANNUAL_TICKETS - ticketsUsedThisYear);
+    const hasActiveTicketInHistory = specialRecords.some(r => r.isTicket);
+    const isMissionMode = hasActiveTicketInHistory && shadowDebt > 0;
+
+    // 現在の純ノイズ閾値（ミッション中なら厳格閾値500円に引き下げ）
+    const activeNoiseThreshold = isMissionMode
+      ? Math.min(baseNoiseThreshold, CONFIG.MISSION_NOISE_THRESHOLD)
+      : baseNoiseThreshold;
+
+    // ソフトキャップ表示収支
+    const softCapNet = shadowDebt > 0
+      ? Math.max(CONFIG.CARRYOVER_MIN_FLOOR, -shadowDebt)
+      : warChest;
+
+    // 完済お祝いシグネチャ
+    const debtClearedNow = hadAnyDebt && shadowDebt === 0;
+    const celebrateSig = debtClearedNow ? `cleared_${debtPaidEvents}_${records.length}` : "";
+
+    // 今月詳細
+    const curSummary = monthlySummary[monthlySummary.length - 1];
+    const curDailySpent = curSummary.dailySum;
+    const curSpecialSpent = curSummary.specialSum;
+    const curEffAllowance = curSummary.effectiveAllowance;
+    const curRemainingBudget = curEffAllowance - curDailySpent;
+    const dailySafeToSpend = Math.round(curRemainingBudget / remainingDays);
+    const forecastDaily = Math.round((curDailySpent / elapsedDays) * daysInCurMonth);
+
+    // 枯渇予定日（X-Day）
+    let xDayText = "余裕あり（月末まで維持圏内）";
+    if (curDailySpent >= curEffAllowance) {
+      xDayText = "今月の日常枠に到達済み";
+    } else if (curDailySpent > 0) {
+      const dailyBurn = curDailySpent / elapsedDays;
+      const daysUntilZero = Math.floor((curEffAllowance - curDailySpent) / dailyBurn);
+      const xDate = new Date(now.getTime() + daysUntilZero * 86400000);
+      if (xDate.getMonth() === now.getMonth()) {
+        xDayText = `このペースだと ${xDate.getDate()}日 に枠到達`;
+      }
+    }
+
+    // 年間累計収支（YTD）
+    const ytdMonths = months.filter(m => m.startsWith(curYear));
+    const ytdAllowance = ytdMonths.length * CONFIG.MONTHLY_ALLOWANCE;
+    const ytdSpent = records
+      .filter(r => formatLocalDate(r.timestamp).startsWith(curYear))
+      .reduce((s, r) => s + r.amount, 0);
+    const ytdNet = ytdAllowance - ytdSpent;
+
+    // 今月4象限分類
+    const curMonthRecords = records.filter(r => getMonthKey(r.timestamp) === curMonth);
+    const quad = {
+      pureNoise: { sum: 0, count: 0 },
+      mindfulSmall: { sum: 0, count: 0 },
+      midDaily: { sum: 0, count: 0 },
+      signal: { sum: 0, count: 0 }
+    };
+
+    curMonthRecords.forEach(r => {
+      if (isSpecial(r)) {
+        quad.signal.sum += r.amount;
+        quad.signal.count++;
+      } else if (r.amount <= activeNoiseThreshold) {
+        const isExempt = CONFIG.NOISE_EXEMPT_CATEGORIES.includes(r.category);
+        if (!r.memo && !isExempt) {
+          quad.pureNoise.sum += r.amount;
+          quad.pureNoise.count++;
+        } else {
+          quad.mindfulSmall.sum += r.amount;
+          quad.mindfulSmall.count++;
+        }
+      } else {
+        quad.midDaily.sum += r.amount;
+        quad.midDaily.count++;
+      }
+    });
+
+    // ノーマネーデー（NMD）
+    const activeDaysSet = new Set(curMonthRecords.map(r => formatLocalDate(r.timestamp)));
+    const nmdCount = Math.max(0, elapsedDays - activeDaysSet.size);
+    const nmdPct = Math.round((nmdCount / elapsedDays) * 100);
+
+    // メリハリ度（Gini係数ベース 0〜100）
+    const gini = calcGini(allAmounts);
+    const focusScore = allAmounts.length >= 2 ? Math.round(gini * 100) : null;
+
+    return {
+      curMonth,
+      outlierThreshold,
+      activeNoiseThreshold,
+      isSpecial,
+      warChest,
+      shadowDebt,
+      softCapNet,
+      ticketsRemaining,
+      isMissionMode,
+      debtClearedNow,
+      celebrateSig,
+      curEffAllowance,
+      curDeduction: curSummary.deduction,
+      curDailySpent,
+      curSpecialSpent,
+      dailySafeToSpend,
+      xDayText,
+      forecastDaily,
+      ytdNet,
+      quad,
+      nmdCount,
+      nmdPct,
+      focusScore,
+      overall,
+      monthlySummary,
+      specialRecords
+    };
+  }
+
+  // ==========================================
+  // 5. UIレンダリング：入力画面
   // ==========================================
   function getActiveCategory() {
     return document.getElementById("new-cat-input").value.trim() || selectedCategory;
@@ -794,6 +1403,36 @@
   document.getElementById("date-pin-btn").addEventListener("click", () => {
     pinDate = !pinDate;
     document.getElementById("date-pin-btn").classList.toggle("active", pinDate);
+  });
+
+  function updateTicketToggleUI() {
+    const model = computeLedgerModel();
+    const btn = document.getElementById("ticket-toggle-btn");
+    const submitBtn = document.getElementById("submit-btn");
+    const hint = document.getElementById("ticket-status-hint");
+
+    btn.textContent = useTicketNext
+      ? `🎫 チケット適用中 (残${model.ticketsRemaining}/${CONFIG.ANNUAL_TICKETS})`
+      : `🎫 前借りチケット使用 (残${model.ticketsRemaining}/${CONFIG.ANNUAL_TICKETS})`;
+    btn.classList.toggle("active", useTicketNext);
+    btn.disabled = model.ticketsRemaining <= 0 && !useTicketNext;
+
+    if (useTicketNext) {
+      submitBtn.textContent = "🎫 前借りチケットで記録する";
+      submitBtn.classList.add("ticket-mode");
+      hint.textContent = "不足分は裏負債へ入り、完済までミッションモード";
+      hint.style.color = "var(--danger)";
+    } else {
+      submitBtn.textContent = "記録する";
+      submitBtn.classList.remove("ticket-mode");
+      hint.textContent = "特別枠の購入時：自動分割 or チケット";
+      hint.style.color = "var(--text-muted)";
+    }
+  }
+
+  document.getElementById("ticket-toggle-btn").addEventListener("click", () => {
+    useTicketNext = !useTicketNext;
+    updateTicketToggleUI();
   });
 
   function renderCategories() {
@@ -914,11 +1553,12 @@
     }
     bar.style.display = "flex";
     const memoPart = target.memo ? ` [${target.memo}]` : "";
+    const ticketPart = target.isTicket ? " 🎫" : "";
     const datePart = formatLocalDate(target.timestamp) === formatLocalDate(Date.now())
       ? formatLocalTime(target.timestamp)
       : formatLocalDate(target.timestamp);
     document.getElementById("recent-text").textContent =
-      `直前: ${target.category} ¥${target.amount.toLocaleString()}${memoPart} (${datePart})`;
+      `直前: ${target.category} ¥${target.amount.toLocaleString()}${memoPart}${ticketPart} (${datePart})`;
   }
 
   document.querySelectorAll(".key-btn").forEach(btn => {
@@ -957,20 +1597,20 @@
     const timestamp = dateStrToTimestamp(dateStr);
     const id = Date.now() + "-" + Math.random().toString(36).slice(2, 6);
 
-    records.push({ id, timestamp, category, amount, memo });
+    records.push({ id, timestamp, category, amount, memo, isTicket: useTicketNext });
     lastAddedId = id;
 
     selectedCategory = category;
     setAmount(0);
+    useTicketNext = false;
     document.getElementById("new-cat-input").value = "";
     document.getElementById("memo-input").value = "";
-    if (!pinDate) {
-      resetDateToToday();
-    }
+    if (!pinDate) resetDateToToday();
     sinceBackup++;
     saveRecords();
     renderCategories();
     updateRecentBar();
+    updateTicketToggleUI();
   });
 
   document.getElementById("undo-btn").addEventListener("click", () => {
@@ -985,73 +1625,157 @@
     saveRecords();
     renderCategories();
     updateRecentBar();
+    updateTicketToggleUI();
   });
 
   // ==========================================
-  // 5. UIレンダリング：統計分析画面
+  // 6. UIレンダリング：統計分析画面
   // ==========================================
   function renderStats() {
-    const now = new Date();
-    const curMonth = getMonthKey(now.getTime());
-    document.getElementById("current-month-label").textContent = curMonth;
+    const m = computeLedgerModel();
+    document.getElementById("current-month-label").textContent = m.curMonth;
 
-    const allAmounts = records.map(r => r.amount);
-    const overall = calcStats(allAmounts);
-    const outlierThreshold = Math.max(
-      CONFIG.OUTLIER_MIN_FLOOR,
-      Math.round(overall.q3 + CONFIG.OUTLIER_IQR_MULTIPLIER * overall.iqr)
-    );
-    document.getElementById("outlier-threshold-label").textContent =
-      `閾値: ¥${outlierThreshold.toLocaleString()}超`;
-
-    const curRecords = records.filter(r => getMonthKey(r.timestamp) === curMonth);
-    const curTotal = curRecords.reduce((s, r) => s + r.amount, 0);
-    const curBaseRecords = curRecords.filter(r => r.amount <= outlierThreshold);
-    const curBaseTotal = curBaseRecords.reduce((s, r) => s + r.amount, 0);
-
-    const pastMonthBaseMap = {};
-    records.forEach(r => {
-      const m = getMonthKey(r.timestamp);
-      if (m !== curMonth && r.amount <= outlierThreshold) {
-        pastMonthBaseMap[m] = (pastMonthBaseMap[m] || 0) + r.amount;
-      }
-    });
-    const pastMonthTotals = Object.values(pastMonthBaseMap);
-    const pastBaseMedian = pastMonthTotals.length ? calcStats(pastMonthTotals).median : null;
-
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const elapsedDays = Math.max(1, now.getDate());
-    const forecastBase = Math.round((curBaseTotal / elapsedDays) * daysInMonth);
-
-    document.getElementById("kpi-total").textContent = `¥${curTotal.toLocaleString()}`;
-    document.getElementById("kpi-count").textContent = `${curRecords.length}件（特別枠 ${curRecords.length - curBaseRecords.length}件）`;
-
-    document.getElementById("kpi-base").textContent = `¥${curBaseTotal.toLocaleString()}`;
-    const diffEl = document.getElementById("kpi-base-diff");
-    if (pastBaseMedian !== null && pastBaseMedian > 0) {
-      const diffPct = Math.round(((curBaseTotal - pastBaseMedian) / pastBaseMedian) * 100);
-      diffEl.textContent = `過去月中央値比 ${diffPct >= 0 ? "+" : ""}${diffPct}% (¥${Math.round(pastBaseMedian).toLocaleString()})`;
-      diffEl.className = "kpi-sub " + (diffPct > 10 ? "up" : "down");
+    // 完済お祝いバナー制御
+    const celebBanner = document.getElementById("celebrate-banner");
+    if (m.debtClearedNow && celebratedSignature !== m.celebrateSig) {
+      celebBanner.style.display = "flex";
+      document.getElementById("dismiss-celebrate-btn").onclick = () => {
+        celebratedSignature = m.celebrateSig;
+        localStorage.setItem(CONFIG.CELEBRATE_ACK_KEY, celebratedSignature);
+        celebBanner.style.display = "none";
+      };
     } else {
-      diffEl.textContent = "過去月データ蓄積待ち";
-      diffEl.className = "kpi-sub";
+      celebBanner.style.display = "none";
     }
 
-    document.getElementById("kpi-forecast").textContent = `¥${forecastBase.toLocaleString()}`;
-    document.getElementById("kpi-forecast-note").textContent = `${elapsedDays}/${daysInMonth}日経過時点の日常ペース`;
+    // ③ ミッションバナー制御
+    const missionBanner = document.getElementById("mission-banner");
+    if (m.isMissionMode) {
+      missionBanner.style.display = "block";
+      missionBanner.innerHTML = `
+        <strong style="color:var(--danger);">🎫 特例ミッション発動中（残りチケット ${m.ticketsRemaining}/${CONFIG.ANNUAL_TICKETS}枚）</strong><br>
+        前借り残債：<strong>¥${m.shadowDebt.toLocaleString()}</strong>（黒字の50%で自動返済中）<br>
+        ミッション中は純ノイズ閾値が <strong>¥${m.activeNoiseThreshold}以下</strong> に厳格化されています。
+      `;
+    } else {
+      missionBanner.style.display = "none";
+    }
 
-    document.getElementById("kpi-median").textContent = `¥${Math.round(overall.median).toLocaleString()}`;
-    document.getElementById("kpi-iqr").textContent = `IQR: ¥${Math.round(overall.iqr).toLocaleString()}`;
+    // 🎯 ターゲット＆軍資金プール
+    const tAmt = Math.max(1000, Number(targetConfig.amount) || CONFIG.DEFAULT_TARGET_AMOUNT);
+    const tName = targetConfig.name || CONFIG.DEFAULT_TARGET_NAME;
+    document.getElementById("target-header-title").textContent = `🎯 ターゲット：${tName} (¥${tAmt.toLocaleString()})`;
 
+    const pct = Math.min(100, Math.max(0, Math.round((m.warChest / tAmt) * 100)));
+    const rem = Math.max(0, tAmt - m.warChest);
+    document.getElementById("war-chest-val").textContent = `¥${m.warChest.toLocaleString()}`;
+    document.getElementById("target-pct-val").textContent = `${pct}%`;
+    document.getElementById("target-rem-val").textContent = rem === 0 ? "🎉 購入圏内到達！" : `あと ¥${rem.toLocaleString()}`;
+
+    const fill = document.getElementById("target-progress-fill");
+    fill.style.width = `${pct}%`;
+    fill.className = "progress-fill" + (pct >= 100 ? " success" : "");
+
+    // 機会費用メーター（純ノイズがターゲットの何％を奪ったか）
+    const noiseLostPct = ((m.quad.pureNoise.sum / tAmt) * 100).toFixed(1);
+    document.getElementById("opp-cost-box").innerHTML =
+      `今月の純ノイズ（メモ無少額）：<strong class="up">¥${m.quad.pureNoise.sum.toLocaleString()}</strong> ＝ ターゲットの <strong>${noiseLostPct}%</strong> を消費`;
+
+    // ① ソフトキャップ vs 裏負債
+    const softEl = document.getElementById("soft-cap-display");
+    softEl.textContent = `${m.softCapNet >= 0 ? "+" : ""}¥${m.softCapNet.toLocaleString()}`;
+    softEl.className = m.softCapNet < 0 ? "up" : "down";
+
+    const debtEl = document.getElementById("shadow-debt-display");
+    debtEl.textContent = m.shadowDebt > 0
+      ? `負債 ¥${m.shadowDebt.toLocaleString()}（チケット残 ${m.ticketsRemaining}/${CONFIG.ANNUAL_TICKETS}）`
+      : `完済 ¥0（チケット残 ${m.ticketsRemaining}/${CONFIG.ANNUAL_TICKETS}）`;
+    debtEl.className = m.shadowDebt > 0 ? "up" : "gold";
+
+    // インラインターゲット設定プリセット
+    renderTargetPresets(m.specialRecords);
+
+    // 🛡️ 月18,000円 防衛コックピット
+    document.getElementById("kpi-eff-allowance").textContent = `¥${m.curEffAllowance.toLocaleString()}`;
+    document.getElementById("kpi-amort-note").textContent = m.curDeduction > 0
+      ? `②分割控除: -¥${m.curDeduction.toLocaleString()}/月`
+      : `基準 ¥${CONFIG.MONTHLY_ALLOWANCE.toLocaleString()} (控除なし)`;
+
+    const safeEl = document.getElementById("kpi-daily-safe");
+    safeEl.textContent = `¥${m.dailySafeToSpend.toLocaleString()}/日`;
+    safeEl.className = "kpi-val " + (m.dailySafeToSpend < 300 ? "up" : "down");
+    document.getElementById("kpi-xday").textContent = m.xDayText;
+
+    document.getElementById("kpi-base").textContent = `¥${m.curDailySpent.toLocaleString()}`;
+    document.getElementById("kpi-forecast").textContent = `月末着地予測: ¥${m.forecastDaily.toLocaleString()}`;
+
+    const ytdEl = document.getElementById("kpi-ytd-net");
+    ytdEl.textContent = `${m.ytdNet >= 0 ? "+" : ""}¥${m.ytdNet.toLocaleString()}`;
+    ytdEl.className = "kpi-val " + (m.ytdNet < 0 ? "up" : "down");
+    document.getElementById("kpi-total-all").textContent = `今月総支出(特別含): ¥${(m.curDailySpent + m.curSpecialSpent).toLocaleString()}`;
+
+    // 🔍 ノイズ vs シグナル 4象限
+    document.getElementById("noise-thresh-label").textContent = `純ノイズ閾値: ¥${m.activeNoiseThreshold.toLocaleString()}以下`;
+    document.getElementById("q-pure-noise").textContent = `¥${m.quad.pureNoise.sum.toLocaleString()} (${m.quad.pureNoise.count}件)`;
+    document.getElementById("q-mindful-small").textContent = `¥${m.quad.mindfulSmall.sum.toLocaleString()} (${m.quad.mindfulSmall.count}件)`;
+    document.getElementById("q-mid-daily").textContent = `¥${m.quad.midDaily.sum.toLocaleString()} (${m.quad.midDaily.count}件)`;
+    document.getElementById("q-signal").textContent = `¥${m.quad.signal.sum.toLocaleString()} (${m.quad.signal.count}件)`;
+
+    const giniEl = document.getElementById("kpi-gini-score");
+    if (m.focusScore !== null) {
+      giniEl.textContent = `${m.focusScore} / 100点`;
+      document.getElementById("kpi-gini-note").textContent = m.focusScore >= 55
+        ? "一点豪華型（メリハリ良好）"
+        : "小銭分散傾向（ノイズ注意）";
+    } else {
+      giniEl.textContent = "-- 点";
+    }
+
+    document.getElementById("kpi-nmd").textContent = `${m.nmdCount}日 (${m.nmdPct}%)`;
+    document.getElementById("kpi-median-iqr").textContent = `中央値 ¥${Math.round(m.overall.median).toLocaleString()} / IQR ¥${Math.round(m.overall.iqr).toLocaleString()}`;
+
+    // 📈 月別推移グラフ（直近6ヶ月）
+    const chartBox = document.getElementById("monthly-chart");
+    chartBox.innerHTML = "";
+    const recent6 = m.monthlySummary.slice(-6);
+    const maxMonthTotal = Math.max(CONFIG.MONTHLY_ALLOWANCE, ...recent6.map(x => x.dailySum + x.specialSum));
+
+    recent6.forEach(item => {
+      const dailyH = Math.round((item.dailySum / maxMonthTotal) * 84);
+      const specH = Math.round((item.specialSum / maxMonthTotal) * 84);
+      const col = document.createElement("div");
+      col.className = "chart-col";
+      col.innerHTML = `
+        <div class="chart-bars" title="${item.ym}: 日常¥${item.dailySum.toLocaleString()} + 特別¥${item.specialSum.toLocaleString()}">
+          <div class="bar-daily" style="height:${dailyH}px;"></div>
+          <div class="bar-special" style="height:${specH}px;"></div>
+        </div>
+        <div class="chart-label">${item.ym.slice(5)}月</div>
+      `;
+      chartBox.appendChild(col);
+    });
+
+    // 📊 カテゴリ別パレート＆年換算インパクト
     const catGroups = {};
     records.forEach(r => {
       if (!catGroups[r.category]) catGroups[r.category] = [];
-      catGroups[r.category].push(r.amount);
+      catGroups[r.category].push(r);
     });
 
-    const catStatsList = Object.entries(catGroups).map(([cat, vals]) => {
+    const catStatsList = Object.entries(catGroups).map(([cat, list]) => {
+      const vals = list.map(x => x.amount);
       const st = calcStats(vals);
-      return { cat, ...st, count: vals.length };
+      // 平均購入間隔と年間換算インパクト
+      const sortedTs = list.map(x => x.timestamp).sort((a, b) => a - b);
+      let annualImpact = st.sum;
+      let intervalNote = `${list.length}回`;
+      if (sortedTs.length >= 2) {
+        const spanDays = Math.max(1, (sortedTs[sortedTs.length - 1] - sortedTs[0]) / 86400000);
+        const avgInterval = spanDays / (sortedTs.length - 1);
+        annualImpact = Math.round((st.median / Math.max(1, avgInterval)) * 365);
+        intervalNote = `${avgInterval.toFixed(1)}日毎`;
+      }
+      return { cat, ...st, count: list.length, annualImpact, intervalNote };
     }).sort((a, b) => b.sum - a.sum);
 
     const tbody = document.getElementById("cat-stats-body");
@@ -1059,38 +1783,39 @@
     let cumSum = 0;
     catStatsList.forEach(item => {
       cumSum += item.sum;
-      const cumPct = overall.sum > 0 ? Math.round((cumSum / overall.sum) * 100) : 0;
+      const cumPct = m.overall.sum > 0 ? Math.round((cumSum / m.overall.sum) * 100) : 0;
+      const targetUnits = (item.annualImpact / tAmt).toFixed(1);
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td>${escapeHtml(item.cat)} <span style="color:var(--text-muted);font-size:0.7rem;">(${item.count})</span></td>
-        <td>¥${item.sum.toLocaleString()}</td>
-        <td>${cumPct}%</td>
-        <td>¥${Math.round(item.median).toLocaleString()}</td>
-        <td>${item.cv.toFixed(2)}</td>
+        <td><strong>${escapeHtml(item.cat)}</strong><br><span style="color:var(--text-muted);font-size:0.68rem;">${item.intervalNote} (${item.count}件)</span></td>
+        <td>¥${item.sum.toLocaleString()}<br><span style="color:var(--text-muted);font-size:0.68rem;">累積 ${cumPct}%</span></td>
+        <td>¥${Math.round(item.median).toLocaleString()}<br><span style="color:var(--text-muted);font-size:0.68rem;">CV ${item.cv.toFixed(2)}</span></td>
+        <td>¥${item.annualImpact.toLocaleString()}<br><span style="color:var(--accent);font-size:0.68rem;">目標 ${targetUnits}個分</span></td>
       `;
       tbody.appendChild(tr);
     });
 
-    const outliers = records
-      .filter(r => r.amount > outlierThreshold)
-      .sort((a, b) => a.timestamp - b.timestamp);
-
+    // 💎 特別枠・シグナル履歴
+    document.getElementById("outlier-threshold-label").textContent = `閾値: ¥${m.outlierThreshold.toLocaleString()}超`;
     const outlierContainer = document.getElementById("outlier-list");
     outlierContainer.innerHTML = "";
-    if (outliers.length === 0) {
+    if (m.specialRecords.length === 0) {
       outlierContainer.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);">該当データなし</div>`;
     } else {
-      outliers.forEach((o, idx) => {
+      m.specialRecords.forEach((o, idx) => {
         let intervalText = "初回";
         if (idx > 0) {
-          const daysDiff = Math.round((o.timestamp - outliers[idx - 1].timestamp) / (1000 * 60 * 60 * 24));
+          const daysDiff = Math.round((o.timestamp - m.specialRecords[idx - 1].timestamp) / 86400000);
           intervalText = `前回から${daysDiff}日後`;
         }
         const memoHtml = o.memo ? `<span class="log-memo">[${escapeHtml(o.memo)}]</span>` : "";
+        const badgeHtml = o.isTicket
+          ? `<span class="tag-pill tag-ticket">🎫前借り</span>`
+          : `<span class="tag-pill tag-amort">②分割対象</span>`;
         const div = document.createElement("div");
         div.className = "log-item";
         div.innerHTML = `
-          <span><strong>${escapeHtml(o.category)}</strong>${memoHtml} <span style="color:var(--text-muted);font-size:0.74rem;">${formatLocalDate(o.timestamp)} (${intervalText})</span></span>
+          <span><strong>${escapeHtml(o.category)}</strong>${memoHtml}${badgeHtml}<br><span style="color:var(--text-muted);font-size:0.7rem;">${formatLocalDate(o.timestamp)} (${intervalText})</span></span>
           <span style="color:var(--accent);font-weight:700;flex-shrink:0;">¥${o.amount.toLocaleString()}</span>
         `;
         outlierContainer.prepend(div);
@@ -1098,8 +1823,70 @@
     }
   }
 
+  // ターゲット設定UI制御
+  document.getElementById("toggle-target-edit-btn").addEventListener("click", () => {
+    const editor = document.getElementById("target-editor");
+    const isOpen = editor.classList.toggle("open");
+    if (isOpen) {
+      document.getElementById("target-name-input").value = targetConfig.name;
+      document.getElementById("target-amt-input").value = targetConfig.amount;
+    }
+  });
+
+  function renderTargetPresets(specialRecords) {
+    const row = document.getElementById("target-presets-row");
+    row.innerHTML = "";
+    [10000, 20000, 30000].forEach(val => {
+      const btn = document.createElement("button");
+      btn.className = "quick-chip";
+      btn.textContent = `¥${val.toLocaleString()}`;
+      btn.onclick = () => { document.getElementById("target-amt-input").value = val; };
+      row.appendChild(btn);
+    });
+
+    const add5k = document.createElement("button");
+    add5k.className = "quick-chip";
+    add5k.textContent = "+5,000";
+    add5k.onclick = () => {
+      const cur = Number(document.getElementById("target-amt-input").value) || 0;
+      document.getElementById("target-amt-input").value = cur + 5000;
+    };
+    row.appendChild(add5k);
+
+    // 過去の特別枠から直近2件をワンタップ引用
+    [...specialRecords].reverse().slice(0, 2).forEach(sp => {
+      const btn = document.createElement("button");
+      btn.className = "quick-chip preset";
+      const label = sp.memo || sp.category;
+      btn.textContent = `引用: ${label} (¥${sp.amount.toLocaleString()})`;
+      btn.onclick = () => {
+        document.getElementById("target-name-input").value = label;
+        document.getElementById("target-amt-input").value = sp.amount;
+      };
+      row.appendChild(btn);
+    });
+  }
+
+  document.getElementById("save-target-btn").addEventListener("click", () => {
+    const name = document.getElementById("target-name-input").value.trim() || CONFIG.DEFAULT_TARGET_NAME;
+    const amt = Math.max(1000, Math.round(Number(document.getElementById("target-amt-input").value) || CONFIG.DEFAULT_TARGET_AMOUNT));
+    targetConfig = { name, amount: amt };
+    saveTargetConfig();
+    document.getElementById("target-editor").classList.remove("open");
+    renderStats();
+  });
+
+  document.getElementById("achieve-target-btn").addEventListener("click", () => {
+    if (confirm("現在のターゲットを達成済みとしてリセットし、次の目標名に戻しますか？")) {
+      targetConfig = { name: CONFIG.DEFAULT_TARGET_NAME, amount: targetConfig.amount };
+      saveTargetConfig();
+      document.getElementById("target-name-input").value = targetConfig.name;
+      renderStats();
+    }
+  });
+
   // ==========================================
-  // 6. データ管理・過去一括テキスト登録・CSV入出力
+  // 7. データ管理・一括テキスト登録・CSV入出力
   // ==========================================
   function parseFlexibleDate(token) {
     const cleaned = token.replace(/[./]/g, "-");
@@ -1110,10 +1897,7 @@
     } else if (/^\d{1,2}-\d{1,2}$/.test(cleaned)) {
       y = now.getFullYear();
       [m, d] = cleaned.split("-").map(Number);
-      // 年を省略して未来日付になる場合は前年とみなす
-      if (new Date(y, m - 1, d).getTime() > now.getTime() + 86400000) {
-        y -= 1;
-      }
+      if (new Date(y, m - 1, d).getTime() > now.getTime() + 86400000) y -= 1;
     } else {
       return null;
     }
@@ -1134,10 +1918,11 @@
     const errors = [];
 
     lines.forEach((line, idx) => {
-      // カンマ区切り、または半角/全角スペース・タブ区切りに対応
-      const tokens = line.includes(",")
-        ? line.split(",").map(t => t.trim()).filter(Boolean)
-        : line.split(/[\s\u3000]+/).filter(Boolean);
+      const isTicket = /#ticket/i.test(line);
+      const cleanLine = line.replace(/#ticket/gi, "").trim();
+      const tokens = cleanLine.includes(",")
+        ? cleanLine.split(",").map(t => t.trim()).filter(Boolean)
+        : cleanLine.split(/[\s\u3000]+/).filter(Boolean);
 
       if (tokens.length < 3) {
         errors.push(`${idx + 1}行目: 項目不足（${line}）`);
@@ -1159,29 +1944,25 @@
         timestamp: ts,
         category,
         amount: Math.round(amount),
-        memo
+        memo,
+        isTicket
       });
     });
 
     if (errors.length > 0) {
-      alert("以下の行を読み取れませんでした。修正してから再実行してください：\n\n" + errors.slice(0, 5).join("\n"));
+      alert("以下の行を読み取れませんでした：\n\n" + errors.slice(0, 5).join("\n"));
       return;
     }
 
     const sumAmt = parsed.reduce((s, r) => s + r.amount, 0);
-    const preview = parsed.slice(0, 3).map(r =>
-      `・${formatLocalDate(r.timestamp)} ${r.category} ¥${r.amount.toLocaleString()}${r.memo ? ` [${r.memo}]` : ""}`
-    ).join("\n");
-
-    if (!confirm(`${parsed.length}件（合計 ¥${sumAmt.toLocaleString()}）を登録しますか？\n\n${preview}${parsed.length > 3 ? "\n..." : ""}`)) {
-      return;
-    }
+    if (!confirm(`${parsed.length}件（合計 ¥${sumAmt.toLocaleString()}）を登録しますか？`)) return;
 
     records.push(...parsed);
     sinceBackup += parsed.length;
     saveRecords();
     renderCategories();
     renderDataView();
+    updateTicketToggleUI();
     document.getElementById("bulk-text-input").value = "";
     alert(`${parsed.length}件の過去データを登録しました！`);
   });
@@ -1192,10 +1973,11 @@
     list.innerHTML = "";
     [...records].reverse().slice(0, 80).forEach(r => {
       const memoHtml = r.memo ? `<span class="log-memo">[${escapeHtml(r.memo)}]</span>` : "";
+      const ticketHtml = r.isTicket ? `<span class="tag-pill tag-ticket">🎫</span>` : "";
       const div = document.createElement("div");
       div.className = "log-item";
       div.innerHTML = `
-        <span>${formatLocalDate(r.timestamp)} <strong>${escapeHtml(r.category)}</strong>${memoHtml}</span>
+        <span>${formatLocalDate(r.timestamp)} <strong>${escapeHtml(r.category)}</strong>${memoHtml}${ticketHtml}</span>
         <span style="flex-shrink:0;">¥${r.amount.toLocaleString()}</span>
       `;
       div.onclick = () => {
@@ -1205,6 +1987,7 @@
           saveRecords();
           renderDataView();
           renderCategories();
+          updateTicketToggleUI();
         }
       };
       list.appendChild(div);
@@ -1246,11 +2029,11 @@
       alert("出力するデータがありません。");
       return;
     }
-    const header = "timestamp,date,time,category,amount,memo\n";
+    const header = "timestamp,date,time,category,amount,memo,is_ticket\n";
     const rows = records.map(r => {
       const safeCat = `"${String(r.category).replace(/"/g, '""')}"`;
       const safeMemo = `"${String(r.memo || "").replace(/"/g, '""')}"`;
-      return `${r.timestamp},${formatLocalDate(r.timestamp)},${formatLocalTime(r.timestamp)},${safeCat},${r.amount},${safeMemo}`;
+      return `${r.timestamp},${formatLocalDate(r.timestamp)},${formatLocalTime(r.timestamp)},${safeCat},${r.amount},${safeMemo},${r.isTicket ? 1 : 0}`;
     }).join("\n");
 
     const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
@@ -1283,6 +2066,7 @@
         const cat = cols[3];
         const amt = Number(cols[4]);
         const memo = cols[5] || "";
+        const isTicket = cols[6] === "1" || cols[6] === "true";
         if (!isNaN(ts) && cat && !isNaN(amt)) {
           const key = `${ts}_${cat}_${amt}_${memo}`;
           if (!existingKeys.has(key)) {
@@ -1291,7 +2075,8 @@
               timestamp: ts,
               category: cat,
               amount: amt,
-              memo
+              memo,
+              isTicket
             });
             existingKeys.add(key);
             added++;
@@ -1302,6 +2087,7 @@
       saveRecords();
       renderCategories();
       renderDataView();
+      updateTicketToggleUI();
       alert(`${added}件の新規データをインポートしました。`);
     };
     reader.readAsText(file, "UTF-8");
@@ -1309,18 +2095,17 @@
   });
 
   document.getElementById("seed-btn").addEventListener("click", () => {
-    if (!confirm("統計画面の確認用にサンプルデータを追加しますか？")) return;
+    if (!confirm("①〜③の動作が確認できるサンプルデータを追加しますか？")) return;
     const now = Date.now();
     const day = 86400000;
     const samples = [
-      { timestamp: now - 35 * day, category: "おやつ", amount: 320, memo: "チョコ" },
-      { timestamp: now - 32 * day, category: "コーヒー", amount: 1800, memo: "エチオピア豆 200g" },
-      { timestamp: now - 28 * day, category: "食事", amount: 1100, memo: "" },
-      { timestamp: now - 20 * day, category: "酒・コニャック", amount: 23500, memo: "ポールジロー 1974" },
-      { timestamp: now - 12 * day, category: "書籍", amount: 2400, memo: "" },
-      { timestamp: now - 5 * day, category: "おやつ", amount: 280, memo: "" },
-      { timestamp: now - 2 * day, category: "コーヒー", amount: 2200, memo: "ゲイシャ" },
-      { timestamp: now - 1 * day, category: "酒・コニャック", amount: 26000, memo: "ABK6 1985" }
+      { timestamp: now - 45 * day, category: "おやつ", amount: 320, memo: "", isTicket: false },
+      { timestamp: now - 40 * day, category: "コーヒー", amount: 1800, memo: "エチオピア豆", isTicket: false },
+      { timestamp: now - 35 * day, category: "酒・コニャック", amount: 23500, memo: "ポールジロー1974", isTicket: true },
+      { timestamp: now - 25 * day, category: "食事", amount: 1100, memo: "", isTicket: false },
+      { timestamp: now - 14 * day, category: "書籍", amount: 2400, memo: "古典テキスト", isTicket: false },
+      { timestamp: now - 6 * day, category: "おやつ", amount: 280, memo: "", isTicket: false },
+      { timestamp: now - 2 * day, category: "コーヒー", amount: 2200, memo: "ゲイシャ", isTicket: false }
     ];
     samples.forEach(s => {
       records.push({ id: s.timestamp + "-" + Math.random().toString(36).slice(2, 6), ...s });
@@ -1328,7 +2113,8 @@
     saveRecords();
     renderCategories();
     renderDataView();
-    alert("サンプルデータを追加しました。");
+    updateTicketToggleUI();
+    alert("サンプルデータを追加しました。「統計分析」タブで挙動を確認できます。");
   });
 
   document.getElementById("wipe-btn").addEventListener("click", () => {
@@ -1336,10 +2122,13 @@
       records = [];
       lastAddedId = null;
       sinceBackup = 0;
+      celebratedSignature = "";
+      localStorage.removeItem(CONFIG.CELEBRATE_ACK_KEY);
       saveRecords();
       renderCategories();
       renderDataView();
       updateRecentBar();
+      updateTicketToggleUI();
     }
   });
 
@@ -1361,6 +2150,7 @@
   applyKeypadMode();
   updateRecentBar();
   updateBackupBadge();
+  updateTicketToggleUI();
 </script>
 </body>
 </html>
