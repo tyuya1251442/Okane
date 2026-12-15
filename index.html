@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>LogLedger</title>
 
-  <!-- 1ファイル完結でPWAスタンドアロン起動させるためのインラインManifest -->
   <link rel="manifest" id="inline-manifest" />
 
   <style>
@@ -45,12 +44,11 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    /* ナビゲーション */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       position: sticky;
@@ -74,7 +72,6 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
     }
 
     .tab-btn.active {
@@ -96,7 +93,7 @@
 
     main {
       flex: 1;
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
     }
@@ -104,7 +101,7 @@
     .view {
       display: none;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
       flex: 1;
     }
 
@@ -112,51 +109,81 @@
       display: flex;
     }
 
-    /* 入力画面：ディスプレイ */
+    /* 金額＆カテゴリ表示カード */
     .display-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .display-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
     }
 
     .selected-cat {
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-dim);
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 6px;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .selected-memo-preview {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .amount-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
     }
 
     .amount-view {
-      font-size: 2rem;
+      font-size: 1.9rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.02em;
     }
 
-    .amount-view span {
-      font-size: 1rem;
+    .amount-unit {
+      font-size: 0.95rem;
       color: var(--text-muted);
       margin-left: 4px;
     }
 
-    /* カテゴリ選択グリッド */
-    .cat-section {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .native-amount-input {
+      width: 140px;
+      background: var(--bg);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 1.6rem;
+      font-weight: 700;
+      text-align: right;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
     }
 
+    /* カテゴリ選択 */
     .cat-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      max-height: 112px;
+      max-height: 96px;
       overflow-y: auto;
     }
 
@@ -164,9 +191,9 @@
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 99px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       cursor: pointer;
     }
 
@@ -177,31 +204,95 @@
       font-weight: 700;
     }
 
-    .new-cat-row {
-      display: flex;
+    /* 新規カテゴリ＆メモ横並び入力 */
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
       gap: 6px;
     }
 
     input[type="text"] {
-      flex: 1;
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
 
-    input[type="text"]:focus {
+    input[type="text"]:focus, .native-amount-input:focus {
       outline: none;
       border-color: var(--accent);
     }
 
-    /* カスタムテンキー */
+    /* クイック金額候補＆加算ショートカットバー */
+    .quick-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .quick-strip::-webkit-scrollbar { display: none; }
+
+    .quick-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-chip.preset {
+      border-color: rgba(212, 163, 89, 0.45);
+      color: var(--accent);
+    }
+
+    .quick-chip.mode-toggle {
+      margin-left: auto;
+      color: var(--text-muted);
+    }
+
+    /* 直前履歴バー */
+    .recent-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 6px 10px;
+      border-radius: 8px;
+      gap: 8px;
+    }
+
+    .recent-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .undo-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--danger);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* スマホ・電話配列テンキー（1-2-3が上段） */
     .keypad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 7px;
       margin-top: auto;
     }
 
@@ -209,9 +300,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 600;
-      padding: 14px 0;
+      padding: 12px 0;
       border-radius: 10px;
       cursor: pointer;
       user-select: none;
@@ -222,51 +313,33 @@
       transform: scale(0.98);
     }
 
-    .key-btn.clear {
-      color: var(--danger);
+    .key-btn.sub-action {
+      color: var(--text-muted);
       font-size: 1rem;
     }
 
+    .key-btn.clear {
+      color: var(--danger);
+      font-size: 0.95rem;
+    }
+
     .submit-btn {
-      grid-column: span 3;
       background: var(--accent);
       color: #121417;
       border: none;
       font-size: 1.05rem;
       font-weight: 700;
-      padding: 14px;
+      padding: 13px;
       border-radius: 10px;
       cursor: pointer;
-      margin-top: 2px;
+      width: 100%;
     }
 
     .submit-btn:active {
       opacity: 0.85;
     }
 
-    /* トースト＆直前履歴 */
-    .recent-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      background: var(--surface);
-      padding: 8px 12px;
-      border-radius: 8px;
-    }
-
-    .undo-btn {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--danger);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-
-    /* 統計カード */
+    /* 統計・データ画面共通 */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -296,24 +369,9 @@
       border: 1px solid var(--border);
     }
 
-    .kpi-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .kpi-val {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .kpi-sub {
-      font-size: 0.72rem;
-      margin-top: 3px;
-      color: var(--text-muted);
-    }
-
+    .kpi-label { font-size: 0.72rem; color: var(--text-muted); }
+    .kpi-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.72rem; margin-top: 3px; color: var(--text-muted); }
     .up { color: var(--danger); }
     .down { color: var(--success); }
 
@@ -330,17 +388,9 @@
       border-bottom: 1px solid var(--border);
     }
 
-    th:first-child, td:first-child {
-      text-align: left;
-    }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--text-muted); font-weight: 600; font-size: 0.72rem; }
 
-    th {
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.72rem;
-    }
-
-    /* データ管理ボタン */
     .action-btn {
       width: 100%;
       background: var(--surface);
@@ -361,7 +411,7 @@
     }
 
     .log-list {
-      max-height: 240px;
+      max-height: 260px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -373,9 +423,16 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.82rem;
-      padding: 6px 8px;
+      padding: 7px 9px;
       background: var(--bg);
       border-radius: 6px;
+      gap: 8px;
+    }
+
+    .log-memo {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-left: 4px;
     }
   </style>
 </head>
@@ -393,37 +450,48 @@
   <!-- 1. 入力タブ -->
   <section id="view-input" class="view active">
     <div class="display-card">
-      <div id="selected-cat-label" class="selected-cat">おやつ</div>
-      <div class="amount-view"><span id="amount-text">0</span><span>円</span></div>
-    </div>
-
-    <div class="cat-section">
-      <div id="cat-grid" class="cat-grid"></div>
-      <div class="new-cat-row">
-        <input type="text" id="new-cat-input" placeholder="選択肢になければ直接入力..." />
+      <div class="display-left">
+        <div id="selected-cat-label" class="selected-cat">おやつ</div>
+        <div id="memo-preview" class="selected-memo-preview"></div>
+      </div>
+      <div class="amount-box">
+        <div id="custom-amount-display" class="amount-view"><span id="amount-text">0</span><span class="amount-unit">円</span></div>
+        <input type="text" id="native-amount-input" class="native-amount-input" inputmode="numeric" pattern="[0-9]*" placeholder="0" style="display:none;" />
       </div>
     </div>
 
+    <div id="cat-grid" class="cat-grid"></div>
+
+    <div class="meta-inputs">
+      <input type="text" id="new-cat-input" placeholder="+ 新規カテゴリ" />
+      <input type="text" id="memo-input" placeholder="メモ（任意：銘柄など）" />
+    </div>
+
+    <!-- カテゴリ別過去金額チップ ＋ 加算ボタン ＋ キーモード切替 -->
+    <div id="quick-strip" class="quick-strip"></div>
+
     <div id="recent-bar" class="recent-bar" style="display:none;">
-      <span id="recent-text"></span>
+      <span id="recent-text" class="recent-text"></span>
       <button id="undo-btn" class="undo-btn">取消</button>
     </div>
 
-    <div class="keypad">
-      <button class="key-btn" data-key="7">7</button>
-      <button class="key-btn" data-key="8">8</button>
-      <button class="key-btn" data-key="9">9</button>
-      <button class="key-btn" data-key="4">4</button>
-      <button class="key-btn" data-key="5">5</button>
-      <button class="key-btn" data-key="6">6</button>
+    <!-- スマホ・電話配列テンキー（1-2-3が上段） -->
+    <div id="keypad" class="keypad">
       <button class="key-btn" data-key="1">1</button>
       <button class="key-btn" data-key="2">2</button>
       <button class="key-btn" data-key="3">3</button>
-      <button class="key-btn" data-key="0">0</button>
-      <button class="key-btn" data-key="00">00</button>
+      <button class="key-btn" data-key="4">4</button>
+      <button class="key-btn" data-key="5">5</button>
+      <button class="key-btn" data-key="6">6</button>
+      <button class="key-btn" data-key="7">7</button>
+      <button class="key-btn" data-key="8">8</button>
+      <button class="key-btn" data-key="9">9</button>
       <button class="key-btn clear" data-key="C">C</button>
-      <button id="submit-btn" class="submit-btn">記録する</button>
+      <button class="key-btn" data-key="0">0</button>
+      <button class="key-btn sub-action" data-key="BS">⌫</button>
     </div>
+
+    <button id="submit-btn" class="submit-btn">記録する</button>
   </section>
 
   <!-- 2. 統計分析タブ -->
@@ -512,19 +580,21 @@
 
 <script>
   // ==========================================
-  // 0. 改造用パラメータ設定（ここを弄って実験）
+  // 0. 改造用パラメータ設定
   // ==========================================
   const CONFIG = {
     STORAGE_KEY: "log_ledger_records_v1",
     BACKUP_COUNT_KEY: "log_ledger_since_backup_v1",
+    KEYPAD_MODE_KEY: "log_ledger_keypad_mode_v1",
     DEFAULT_CATEGORIES: ["おやつ", "コーヒー", "酒・コニャック", "食事", "日用品", "書籍", "交通"],
-    OUTLIER_IQR_MULTIPLIER: 1.5, // 外れ値判定のIQR倍率（大きくすると特別枠の基準が厳しくなる）
-    OUTLIER_MIN_FLOOR: 5000,     // どれだけ分布が小さくても、この金額未満は外れ値にしない下限
-    BACKUP_REMIND_COUNT: 10      // 何件入力ごとにバックアップ催促バッジを出すか
+    QUICK_ADD_STEPS: [100, 1000, 10000], // クイック加算ボタンの単位
+    OUTLIER_IQR_MULTIPLIER: 1.5,
+    OUTLIER_MIN_FLOOR: 5000,
+    BACKUP_REMIND_COUNT: 10
   };
 
   // ==========================================
-  // 1. インラインPWA Manifest生成（1ファイル完結用）
+  // 1. インラインPWA Manifest生成
   // ==========================================
   (function setupInlineManifest() {
     const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#121417"/><text x="96" y="122" font-size="92" text-anchor="middle" fill="#d4a359" font-family="sans-serif" font-weight="bold">¥</text></svg>`;
@@ -543,10 +613,11 @@
   })();
 
   // ==========================================
-  // 2. データストア管理（生ログのみ保存）
+  // 2. データストア管理
   // ==========================================
   let records = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || "[]");
   let sinceBackup = Number(localStorage.getItem(CONFIG.BACKUP_COUNT_KEY) || "0");
+  let useNativeKeyboard = localStorage.getItem(CONFIG.KEYPAD_MODE_KEY) === "native";
   let selectedCategory = CONFIG.DEFAULT_CATEGORIES[0];
   let currentAmountStr = "0";
 
@@ -561,13 +632,9 @@
     badge.style.display = sinceBackup >= CONFIG.BACKUP_REMIND_COUNT ? "inline-block" : "none";
   }
 
-  // ローカル時刻でのYYYY-MM-DDおよびYYYY-MM取得（UTCズレ防止）
   function formatLocalDate(ts) {
     const d = new Date(ts);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
   function formatLocalTime(ts) {
@@ -579,8 +646,14 @@
     return formatLocalDate(ts).slice(0, 7);
   }
 
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
   // ==========================================
-  // 3. 統計ユーティリティ関数
+  // 3. 統計ユーティリティ
   // ==========================================
   function quantile(sortedArr, q) {
     if (!sortedArr.length) return 0;
@@ -611,14 +684,15 @@
   // ==========================================
   // 4. UIレンダリング：入力画面
   // ==========================================
+  function getActiveCategory() {
+    return document.getElementById("new-cat-input").value.trim() || selectedCategory;
+  }
+
   function renderCategories() {
     const freq = {};
     CONFIG.DEFAULT_CATEGORIES.forEach(c => (freq[c] = 0));
-    records.forEach(r => {
-      freq[r.category] = (freq[r.category] || 0) + 1;
-    });
+    records.forEach(r => { freq[r.category] = (freq[r.category] || 0) + 1; });
 
-    // 使用頻度降順でソート
     const sortedCats = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
     if (!sortedCats.includes(selectedCategory) && sortedCats.length > 0) {
       selectedCategory = sortedCats[0];
@@ -641,10 +715,88 @@
     updateInputDisplay();
   }
 
+  function renderQuickStrip() {
+    const strip = document.getElementById("quick-strip");
+    strip.innerHTML = "";
+    const activeCat = getActiveCategory();
+
+    // 選択中カテゴリで過去によく使われた金額（頻度順上位2件）
+    const amtFreq = {};
+    records.filter(r => r.category === activeCat).forEach(r => {
+      amtFreq[r.amount] = (amtFreq[r.amount] || 0) + 1;
+    });
+    const topAmounts = Object.keys(amtFreq)
+      .map(Number)
+      .sort((a, b) => amtFreq[b] - amtFreq[a])
+      .slice(0, 2);
+
+    topAmounts.forEach(amt => {
+      const btn = document.createElement("button");
+      btn.className = "quick-chip preset";
+      btn.textContent = `¥${amt.toLocaleString()}`;
+      btn.onclick = () => {
+        setAmount(amt);
+      };
+      strip.appendChild(btn);
+    });
+
+    // クイック加算チップ（+100, +1,000, +10,000）
+    CONFIG.QUICK_ADD_STEPS.forEach(step => {
+      const btn = document.createElement("button");
+      btn.className = "quick-chip";
+      btn.textContent = `+${step.toLocaleString()}`;
+      btn.onclick = () => {
+        const cur = Number(currentAmountStr) || 0;
+        setAmount(cur + step);
+      };
+      strip.appendChild(btn);
+    });
+
+    // 自前テンキー / Android標準キーボード切替ボタン
+    const modeBtn = document.createElement("button");
+    modeBtn.className = "quick-chip mode-toggle";
+    modeBtn.textContent = useNativeKeyboard ? "⌨ 10キー表示" : "⌨ OSキー";
+    modeBtn.onclick = () => {
+      useNativeKeyboard = !useNativeKeyboard;
+      localStorage.setItem(CONFIG.KEYPAD_MODE_KEY, useNativeKeyboard ? "native" : "custom");
+      applyKeypadMode();
+    };
+    strip.appendChild(modeBtn);
+  }
+
+  function applyKeypadMode() {
+    const keypad = document.getElementById("keypad");
+    const customDisp = document.getElementById("custom-amount-display");
+    const nativeInput = document.getElementById("native-amount-input");
+
+    if (useNativeKeyboard) {
+      keypad.style.display = "none";
+      customDisp.style.display = "none";
+      nativeInput.style.display = "block";
+      nativeInput.value = currentAmountStr === "0" ? "" : currentAmountStr;
+      nativeInput.focus();
+    } else {
+      keypad.style.display = "grid";
+      customDisp.style.display = "block";
+      nativeInput.style.display = "none";
+    }
+    renderQuickStrip();
+  }
+
+  function setAmount(numVal) {
+    const safeNum = Math.max(0, Math.min(99999999, Math.floor(Number(numVal) || 0)));
+    currentAmountStr = String(safeNum);
+    document.getElementById("amount-text").textContent = safeNum.toLocaleString();
+    const nativeInput = document.getElementById("native-amount-input");
+    nativeInput.value = safeNum === 0 ? "" : currentAmountStr;
+  }
+
   function updateInputDisplay() {
-    const customCat = document.getElementById("new-cat-input").value.trim();
-    document.getElementById("selected-cat-label").textContent = customCat || selectedCategory;
+    document.getElementById("selected-cat-label").textContent = getActiveCategory();
+    const memoVal = document.getElementById("memo-input").value.trim();
+    document.getElementById("memo-preview").textContent = memoVal ? `📝 ${memoVal}` : "";
     document.getElementById("amount-text").textContent = Number(currentAmountStr).toLocaleString();
+    renderQuickStrip();
   }
 
   function updateRecentBar() {
@@ -655,46 +807,59 @@
     }
     const last = records[records.length - 1];
     bar.style.display = "flex";
+    const memoPart = last.memo ? ` [${last.memo}]` : "";
     document.getElementById("recent-text").textContent =
-      `直前: ${last.category} ¥${last.amount.toLocaleString()} (${formatLocalTime(last.timestamp)})`;
+      `直前: ${last.category} ¥${last.amount.toLocaleString()}${memoPart} (${formatLocalTime(last.timestamp)})`;
   }
 
-  // テンキーイベント
+  // 自前テンキーイベント（スマホ配列：1-2-3上段）
   document.querySelectorAll(".key-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const k = btn.dataset.key;
       if (k === "C") {
         currentAmountStr = "0";
+      } else if (k === "BS") {
+        currentAmountStr = currentAmountStr.length > 1 ? currentAmountStr.slice(0, -1) : "0";
       } else {
         if (currentAmountStr === "0") {
-          currentAmountStr = k === "00" ? "0" : k;
+          currentAmountStr = k;
         } else if (currentAmountStr.length < 8) {
           currentAmountStr += k;
         }
       }
-      updateInputDisplay();
+      setAmount(Number(currentAmountStr));
     });
   });
 
+  // OS標準キーボード直接入力連動
+  document.getElementById("native-amount-input").addEventListener("input", (e) => {
+    const digits = e.target.value.replace(/[^0-9]/g, "");
+    currentAmountStr = digits ? String(Number(digits)) : "0";
+    document.getElementById("amount-text").textContent = Number(currentAmountStr).toLocaleString();
+  });
+
   document.getElementById("new-cat-input").addEventListener("input", updateInputDisplay);
+  document.getElementById("memo-input").addEventListener("input", updateInputDisplay);
 
   // 記録確定
   document.getElementById("submit-btn").addEventListener("click", () => {
     const amount = Number(currentAmountStr);
     if (amount <= 0) return;
-    const customCat = document.getElementById("new-cat-input").value.trim();
-    const category = customCat || selectedCategory;
+    const category = getActiveCategory();
+    const memo = document.getElementById("memo-input").value.trim();
 
     records.push({
       id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
       timestamp: Date.now(),
       category,
-      amount
+      amount,
+      memo
     });
 
     selectedCategory = category;
-    currentAmountStr = "0";
+    setAmount(0);
     document.getElementById("new-cat-input").value = "";
+    document.getElementById("memo-input").value = "";
     sinceBackup++;
     saveRecords();
     renderCategories();
@@ -728,13 +893,11 @@
     document.getElementById("outlier-threshold-label").textContent =
       `閾値: ¥${outlierThreshold.toLocaleString()}超`;
 
-    // 今月データ
     const curRecords = records.filter(r => getMonthKey(r.timestamp) === curMonth);
     const curTotal = curRecords.reduce((s, r) => s + r.amount, 0);
     const curBaseRecords = curRecords.filter(r => r.amount <= outlierThreshold);
     const curBaseTotal = curBaseRecords.reduce((s, r) => s + r.amount, 0);
 
-    // 過去月の日常ベースライン中央値
     const pastMonthBaseMap = {};
     records.forEach(r => {
       const m = getMonthKey(r.timestamp);
@@ -745,7 +908,6 @@
     const pastMonthTotals = Object.values(pastMonthBaseMap);
     const pastBaseMedian = pastMonthTotals.length ? calcStats(pastMonthTotals).median : null;
 
-    // 日割り月末着地予測（日常支出ベース）
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const elapsedDays = Math.max(1, now.getDate());
     const forecastBase = Math.round((curBaseTotal / elapsedDays) * daysInMonth);
@@ -770,7 +932,6 @@
     document.getElementById("kpi-median").textContent = `¥${Math.round(overall.median).toLocaleString()}`;
     document.getElementById("kpi-iqr").textContent = `IQR: ¥${Math.round(overall.iqr).toLocaleString()}`;
 
-    // カテゴリ別統計テーブル（全期間パレート分析）
     const catGroups = {};
     records.forEach(r => {
       if (!catGroups[r.category]) catGroups[r.category] = [];
@@ -790,7 +951,7 @@
       const cumPct = overall.sum > 0 ? Math.round((cumSum / overall.sum) * 100) : 0;
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td>${item.cat} <span style="color:var(--text-muted);font-size:0.7rem;">(${item.count})</span></td>
+        <td>${escapeHtml(item.cat)} <span style="color:var(--text-muted);font-size:0.7rem;">(${item.count})</span></td>
         <td>¥${item.sum.toLocaleString()}</td>
         <td>${cumPct}%</td>
         <td>¥${Math.round(item.median).toLocaleString()}</td>
@@ -799,7 +960,6 @@
       tbody.appendChild(tr);
     });
 
-    // 外れ値（特別枠）一覧と購入間隔
     const outliers = records
       .filter(r => r.amount > outlierThreshold)
       .sort((a, b) => a.timestamp - b.timestamp);
@@ -815,11 +975,12 @@
           const daysDiff = Math.round((o.timestamp - outliers[idx - 1].timestamp) / (1000 * 60 * 60 * 24));
           intervalText = `前回から${daysDiff}日後`;
         }
+        const memoHtml = o.memo ? `<span class="log-memo">[${escapeHtml(o.memo)}]</span>` : "";
         const div = document.createElement("div");
         div.className = "log-item";
         div.innerHTML = `
-          <span><strong>${o.category}</strong> <span style="color:var(--text-muted);font-size:0.75rem;">${formatLocalDate(o.timestamp)} (${intervalText})</span></span>
-          <span style="color:var(--accent);font-weight:700;">¥${o.amount.toLocaleString()}</span>
+          <span><strong>${escapeHtml(o.category)}</strong>${memoHtml} <span style="color:var(--text-muted);font-size:0.74rem;">${formatLocalDate(o.timestamp)} (${intervalText})</span></span>
+          <span style="color:var(--accent);font-weight:700;flex-shrink:0;">¥${o.amount.toLocaleString()}</span>
         `;
         outlierContainer.prepend(div);
       });
@@ -827,21 +988,23 @@
   }
 
   // ==========================================
-  // 6. データ管理・CSV出力＆インポート
+  // 6. データ管理・CSV出力＆インポート（旧5列・新6列両対応）
   // ==========================================
   function renderDataView() {
     document.getElementById("total-records-label").textContent = `${records.length}件保存中`;
     const list = document.getElementById("all-logs-list");
     list.innerHTML = "";
-    [...records].reverse().slice(0, 50).forEach(r => {
+    [...records].reverse().slice(0, 60).forEach(r => {
+      const memoHtml = r.memo ? `<span class="log-memo">[${escapeHtml(r.memo)}]</span>` : "";
       const div = document.createElement("div");
       div.className = "log-item";
       div.innerHTML = `
-        <span>${formatLocalDate(r.timestamp)} ${formatLocalTime(r.timestamp)} <strong>${r.category}</strong></span>
-        <span>¥${r.amount.toLocaleString()}</span>
+        <span>${formatLocalDate(r.timestamp)} ${formatLocalTime(r.timestamp)} <strong>${escapeHtml(r.category)}</strong>${memoHtml}</span>
+        <span style="flex-shrink:0;">¥${r.amount.toLocaleString()}</span>
       `;
       div.onclick = () => {
-        if (confirm(`「${r.category} ¥${r.amount.toLocaleString()}」を削除しますか？`)) {
+        const label = r.memo ? `${r.category} [${r.memo}]` : r.category;
+        if (confirm(`「${label} ¥${r.amount.toLocaleString()}」を削除しますか？`)) {
           records = records.filter(item => item.id !== r.id);
           saveRecords();
           renderDataView();
@@ -852,16 +1015,46 @@
     });
   }
 
-  // CSV出力（BOM付UTF-8）
+  function parseCsvLine(line) {
+    const result = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"' && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cur += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          result.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+    }
+    result.push(cur);
+    return result;
+  }
+
   document.getElementById("export-csv-btn").addEventListener("click", () => {
     if (records.length === 0) {
       alert("出力するデータがありません。");
       return;
     }
-    const header = "timestamp,date,time,category,amount\n";
+    const header = "timestamp,date,time,category,amount,memo\n";
     const rows = records.map(r => {
       const safeCat = `"${String(r.category).replace(/"/g, '""')}"`;
-      return `${r.timestamp},${formatLocalDate(r.timestamp)},${formatLocalTime(r.timestamp)},${safeCat},${r.amount}`;
+      const safeMemo = `"${String(r.memo || "").replace(/"/g, '""')}"`;
+      return `${r.timestamp},${formatLocalDate(r.timestamp)},${formatLocalTime(r.timestamp)},${safeCat},${r.amount},${safeMemo}`;
     }).join("\n");
 
     const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
@@ -877,7 +1070,6 @@
     saveRecords();
   });
 
-  // CSVインポート（復元・マージ）
   document.getElementById("import-csv-input").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -885,20 +1077,26 @@
     reader.onload = (ev) => {
       const text = ev.target.result.replace(/^\uFEFF/, "");
       const lines = text.split(/\r?\n/).filter(l => l.trim());
-      const existingKeys = new Set(records.map(r => `${r.timestamp}_${r.category}_${r.amount}`));
+      const existingKeys = new Set(records.map(r => `${r.timestamp}_${r.category}_${r.amount}_${r.memo || ""}`));
       let added = 0;
 
       lines.slice(1).forEach(line => {
-        // シンプルなCSV列分割（ダブルクォート対応）
-        const cols = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
-        if (!cols || cols.length < 5) return;
+        const cols = parseCsvLine(line);
+        if (cols.length < 5) return;
         const ts = Number(cols[0]);
-        const cat = cols[3].replace(/^"|"$/g, "").replace(/""/g, '"');
+        const cat = cols[3];
         const amt = Number(cols[4]);
+        const memo = cols[5] || "";
         if (!isNaN(ts) && cat && !isNaN(amt)) {
-          const key = `${ts}_${cat}_${amt}`;
+          const key = `${ts}_${cat}_${amt}_${memo}`;
           if (!existingKeys.has(key)) {
-            records.push({ id: ts + "-" + Math.random().toString(36).slice(2, 6), timestamp: ts, category: cat, amount: amt });
+            records.push({
+              id: ts + "-" + Math.random().toString(36).slice(2, 6),
+              timestamp: ts,
+              category: cat,
+              amount: amt,
+              memo
+            });
             existingKeys.add(key);
             added++;
           }
@@ -915,20 +1113,19 @@
     e.target.value = "";
   });
 
-  // テストデータ投入
   document.getElementById("seed-btn").addEventListener("click", () => {
     if (!confirm("統計画面の確認用にサンプルデータを追加しますか？")) return;
     const now = Date.now();
     const day = 86400000;
     const samples = [
-      { timestamp: now - 35 * day, category: "おやつ", amount: 320 },
-      { timestamp: now - 32 * day, category: "コーヒー", amount: 1800 },
-      { timestamp: now - 28 * day, category: "食事", amount: 1100 },
-      { timestamp: now - 20 * day, category: "酒・コニャック", amount: 23500 },
-      { timestamp: now - 12 * day, category: "書籍", amount: 2400 },
-      { timestamp: now - 5 * day, category: "おやつ", amount: 280 },
-      { timestamp: now - 2 * day, category: "コーヒー", amount: 2200 },
-      { timestamp: now - 1 * day, category: "酒・コニャック", amount: 26000 }
+      { timestamp: now - 35 * day, category: "おやつ", amount: 320, memo: "チョコ" },
+      { timestamp: now - 32 * day, category: "コーヒー", amount: 1800, memo: "エチオピア豆 200g" },
+      { timestamp: now - 28 * day, category: "食事", amount: 1100, memo: "" },
+      { timestamp: now - 20 * day, category: "酒・コニャック", amount: 23500, memo: "ポールジロー 1974" },
+      { timestamp: now - 12 * day, category: "書籍", amount: 2400, memo: "" },
+      { timestamp: now - 5 * day, category: "おやつ", amount: 280, memo: "" },
+      { timestamp: now - 2 * day, category: "コーヒー", amount: 2200, memo: "ゲイシャ" },
+      { timestamp: now - 1 * day, category: "酒・コニャック", amount: 26000, memo: "ABK6 1985" }
     ];
     samples.forEach(s => {
       records.push({ id: s.timestamp + "-" + Math.random().toString(36).slice(2, 6), ...s });
@@ -937,10 +1134,9 @@
     saveRecords();
     renderCategories();
     renderDataView();
-    alert("サンプルデータを追加しました。「統計分析」タブで確認できます。");
+    alert("サンプルデータを追加しました。");
   });
 
-  // 全消去
   document.getElementById("wipe-btn").addEventListener("click", () => {
     if (confirm("保存されている全データを完全に削除しますか？（CSVバックアップ済みか確認してください）")) {
       records = [];
@@ -952,7 +1148,6 @@
     }
   });
 
-  // タブ切り替え
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -967,6 +1162,7 @@
 
   // 初期化
   renderCategories();
+  applyKeypadMode();
   updateRecentBar();
   updateBackupBadge();
 </script>
