@@ -109,12 +109,12 @@
       display: flex;
     }
 
-    /* 金額＆カテゴリ表示カード */
+    /* 金額＆カテゴリ＆日付表示カード */
     .display-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -124,19 +124,62 @@
     .display-left {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       min-width: 0;
     }
 
+    .cat-and-date {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .selected-cat {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-dim);
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 6px;
       display: inline-block;
-      width: fit-content;
+    }
+
+    .date-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .date-picker {
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.75rem;
+      color-scheme: dark;
+    }
+
+    .date-picker.is-past {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .pin-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .pin-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .selected-memo-preview {
@@ -151,26 +194,27 @@
       display: flex;
       align-items: baseline;
       justify-content: flex-end;
+      flex-shrink: 0;
     }
 
     .amount-view {
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
     .amount-unit {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
-      margin-left: 4px;
+      margin-left: 3px;
     }
 
     .native-amount-input {
-      width: 140px;
+      width: 135px;
       background: var(--bg);
       border: 1px solid var(--accent);
       color: var(--text);
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       font-weight: 700;
       text-align: right;
       padding: 4px 8px;
@@ -183,7 +227,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      max-height: 96px;
+      max-height: 92px;
       overflow-y: auto;
     }
 
@@ -211,7 +255,7 @@
       gap: 6px;
     }
 
-    input[type="text"] {
+    input[type="text"], textarea {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -221,7 +265,7 @@
       font-size: 0.85rem;
     }
 
-    input[type="text"]:focus, .native-amount-input:focus {
+    input[type="text"]:focus, textarea:focus, .native-amount-input:focus {
       outline: none;
       border-color: var(--accent);
     }
@@ -229,7 +273,7 @@
     /* クイック金額候補＆加算ショートカットバー */
     .quick-strip {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       overflow-x: auto;
       padding-bottom: 2px;
       scrollbar-width: none;
@@ -240,9 +284,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 6px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       white-space: nowrap;
       cursor: pointer;
       font-variant-numeric: tabular-nums;
@@ -396,9 +440,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px;
+      padding: 11px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -410,8 +454,23 @@
       color: var(--accent);
     }
 
+    .bulk-area {
+      background: var(--bg);
+      min-height: 110px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .hint-text {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
     .log-list {
-      max-height: 260px;
+      max-height: 240px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -451,7 +510,13 @@
   <section id="view-input" class="view active">
     <div class="display-card">
       <div class="display-left">
-        <div id="selected-cat-label" class="selected-cat">おやつ</div>
+        <div class="cat-and-date">
+          <div id="selected-cat-label" class="selected-cat">おやつ</div>
+          <div class="date-controls">
+            <input type="date" id="record-date-input" class="date-picker" />
+            <button type="button" id="date-pin-btn" class="pin-btn" title="記録後もこの日付を維持">📌固定</button>
+          </div>
+        </div>
         <div id="memo-preview" class="selected-memo-preview"></div>
       </div>
       <div class="amount-box">
@@ -467,7 +532,7 @@
       <input type="text" id="memo-input" placeholder="メモ（任意：銘柄など）" />
     </div>
 
-    <!-- カテゴリ別過去金額チップ ＋ 加算ボタン ＋ キーモード切替 -->
+    <!-- カテゴリ別過去金額チップ ＋ ざっくり加算ボタン ＋ キーモード切替 -->
     <div id="quick-strip" class="quick-strip"></div>
 
     <div id="recent-bar" class="recent-bar" style="display:none;">
@@ -557,9 +622,20 @@
 
   <!-- 3. データ管理タブ -->
   <section id="view-data" class="view">
+    <!-- 過去データ一括テキスト登録 -->
+    <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+      <div class="card-title"><span>過去データ一括テキスト登録</span><span>1行1件</span></div>
+      <div class="hint-text">
+        「日付 カテゴリ 金額 メモ(任意)」をスペースまたはカンマ区切りで入力：<br>
+        例：<code>2026-11-28 酒・コニャック 23500 ポールジロー1974</code> / <code>12/05 おやつ 300</code>
+      </div>
+      <textarea id="bulk-text-input" class="bulk-area" placeholder="2026-11-28 酒・コニャック 23500 ポールジロー1974&#10;12/05 おやつ 300&#10;12/10 コーヒー 2000 ゲイシャ"></textarea>
+      <button id="bulk-import-btn" class="action-btn primary">テキストから一括登録する</button>
+    </div>
+
     <div class="card" style="display:flex; flex-direction:column; gap:10px;">
       <div class="card-title"><span>CSVエクスポート / インポート</span><span id="total-records-label">0件保存中</span></div>
-      <button id="export-csv-btn" class="action-btn primary">CSVをダウンロード（UTF-8 BOM付）</button>
+      <button id="export-csv-btn" class="action-btn">CSVをダウンロード（UTF-8 BOM付）</button>
       <label class="action-btn" style="display:block;">
         CSVから復元・追記インポート
         <input type="file" id="import-csv-input" accept=".csv,text/csv" style="display:none;" />
@@ -567,7 +643,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>直近の記録（タップで個別削除）</span></div>
+      <div class="card-title"><span>記録一覧（タップで個別削除）</span></div>
       <div id="all-logs-list" class="log-list"></div>
     </div>
 
@@ -587,7 +663,7 @@
     BACKUP_COUNT_KEY: "log_ledger_since_backup_v1",
     KEYPAD_MODE_KEY: "log_ledger_keypad_mode_v1",
     DEFAULT_CATEGORIES: ["おやつ", "コーヒー", "酒・コニャック", "食事", "日用品", "書籍", "交通"],
-    QUICK_ADD_STEPS: [100, 1000, 10000], // クイック加算ボタンの単位
+    QUICK_ADD_STEPS: [100, 500, 1000, 5000, 10000], // ざっくり加算ボタン
     OUTLIER_IQR_MULTIPLIER: 1.5,
     OUTLIER_MIN_FLOOR: 5000,
     BACKUP_REMIND_COUNT: 10
@@ -620,8 +696,11 @@
   let useNativeKeyboard = localStorage.getItem(CONFIG.KEYPAD_MODE_KEY) === "native";
   let selectedCategory = CONFIG.DEFAULT_CATEGORIES[0];
   let currentAmountStr = "0";
+  let pinDate = false;
+  let lastAddedId = null;
 
   function saveRecords() {
+    records.sort((a, b) => a.timestamp - b.timestamp);
     localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(records));
     localStorage.setItem(CONFIG.BACKUP_COUNT_KEY, String(sinceBackup));
     updateBackupBadge();
@@ -644,6 +723,16 @@
 
   function getMonthKey(ts) {
     return formatLocalDate(ts).slice(0, 7);
+  }
+
+  // YYYY-MM-DD をローカル時刻のタイムスタンプへ変換（今日なら現在時刻）
+  function dateStrToTimestamp(dateStr) {
+    const todayStr = formatLocalDate(Date.now());
+    if (!dateStr || dateStr === todayStr) {
+      return Date.now();
+    }
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0).getTime();
   }
 
   function escapeHtml(str) {
@@ -688,6 +777,25 @@
     return document.getElementById("new-cat-input").value.trim() || selectedCategory;
   }
 
+  function resetDateToToday() {
+    const picker = document.getElementById("record-date-input");
+    picker.value = formatLocalDate(Date.now());
+    updateDateHighlight();
+  }
+
+  function updateDateHighlight() {
+    const picker = document.getElementById("record-date-input");
+    const isToday = picker.value === formatLocalDate(Date.now());
+    picker.classList.toggle("is-past", !isToday);
+  }
+
+  document.getElementById("record-date-input").addEventListener("change", updateDateHighlight);
+
+  document.getElementById("date-pin-btn").addEventListener("click", () => {
+    pinDate = !pinDate;
+    document.getElementById("date-pin-btn").classList.toggle("active", pinDate);
+  });
+
   function renderCategories() {
     const freq = {};
     CONFIG.DEFAULT_CATEGORIES.forEach(c => (freq[c] = 0));
@@ -720,7 +828,6 @@
     strip.innerHTML = "";
     const activeCat = getActiveCategory();
 
-    // 選択中カテゴリで過去によく使われた金額（頻度順上位2件）
     const amtFreq = {};
     records.filter(r => r.category === activeCat).forEach(r => {
       amtFreq[r.amount] = (amtFreq[r.amount] || 0) + 1;
@@ -734,13 +841,10 @@
       const btn = document.createElement("button");
       btn.className = "quick-chip preset";
       btn.textContent = `¥${amt.toLocaleString()}`;
-      btn.onclick = () => {
-        setAmount(amt);
-      };
+      btn.onclick = () => setAmount(amt);
       strip.appendChild(btn);
     });
 
-    // クイック加算チップ（+100, +1,000, +10,000）
     CONFIG.QUICK_ADD_STEPS.forEach(step => {
       const btn = document.createElement("button");
       btn.className = "quick-chip";
@@ -752,10 +856,9 @@
       strip.appendChild(btn);
     });
 
-    // 自前テンキー / Android標準キーボード切替ボタン
     const modeBtn = document.createElement("button");
     modeBtn.className = "quick-chip mode-toggle";
-    modeBtn.textContent = useNativeKeyboard ? "⌨ 10キー表示" : "⌨ OSキー";
+    modeBtn.textContent = useNativeKeyboard ? "⌨ 10キー" : "⌨ OSキー";
     modeBtn.onclick = () => {
       useNativeKeyboard = !useNativeKeyboard;
       localStorage.setItem(CONFIG.KEYPAD_MODE_KEY, useNativeKeyboard ? "native" : "custom");
@@ -801,18 +904,23 @@
 
   function updateRecentBar() {
     const bar = document.getElementById("recent-bar");
-    if (records.length === 0) {
+    const target = lastAddedId
+      ? records.find(r => r.id === lastAddedId)
+      : records[records.length - 1];
+
+    if (!target) {
       bar.style.display = "none";
       return;
     }
-    const last = records[records.length - 1];
     bar.style.display = "flex";
-    const memoPart = last.memo ? ` [${last.memo}]` : "";
+    const memoPart = target.memo ? ` [${target.memo}]` : "";
+    const datePart = formatLocalDate(target.timestamp) === formatLocalDate(Date.now())
+      ? formatLocalTime(target.timestamp)
+      : formatLocalDate(target.timestamp);
     document.getElementById("recent-text").textContent =
-      `直前: ${last.category} ¥${last.amount.toLocaleString()}${memoPart} (${formatLocalTime(last.timestamp)})`;
+      `直前: ${target.category} ¥${target.amount.toLocaleString()}${memoPart} (${datePart})`;
   }
 
-  // 自前テンキーイベント（スマホ配列：1-2-3上段）
   document.querySelectorAll(".key-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const k = btn.dataset.key;
@@ -831,7 +939,6 @@
     });
   });
 
-  // OS標準キーボード直接入力連動
   document.getElementById("native-amount-input").addEventListener("input", (e) => {
     const digits = e.target.value.replace(/[^0-9]/g, "");
     currentAmountStr = digits ? String(Number(digits)) : "0";
@@ -841,35 +948,39 @@
   document.getElementById("new-cat-input").addEventListener("input", updateInputDisplay);
   document.getElementById("memo-input").addEventListener("input", updateInputDisplay);
 
-  // 記録確定
   document.getElementById("submit-btn").addEventListener("click", () => {
     const amount = Number(currentAmountStr);
     if (amount <= 0) return;
     const category = getActiveCategory();
     const memo = document.getElementById("memo-input").value.trim();
+    const dateStr = document.getElementById("record-date-input").value;
+    const timestamp = dateStrToTimestamp(dateStr);
+    const id = Date.now() + "-" + Math.random().toString(36).slice(2, 6);
 
-    records.push({
-      id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-      timestamp: Date.now(),
-      category,
-      amount,
-      memo
-    });
+    records.push({ id, timestamp, category, amount, memo });
+    lastAddedId = id;
 
     selectedCategory = category;
     setAmount(0);
     document.getElementById("new-cat-input").value = "";
     document.getElementById("memo-input").value = "";
+    if (!pinDate) {
+      resetDateToToday();
+    }
     sinceBackup++;
     saveRecords();
     renderCategories();
     updateRecentBar();
   });
 
-  // 直前1件取消
   document.getElementById("undo-btn").addEventListener("click", () => {
     if (records.length === 0) return;
-    records.pop();
+    if (lastAddedId && records.some(r => r.id === lastAddedId)) {
+      records = records.filter(r => r.id !== lastAddedId);
+      lastAddedId = null;
+    } else {
+      records.pop();
+    }
     if (sinceBackup > 0) sinceBackup--;
     saveRecords();
     renderCategories();
@@ -988,23 +1099,108 @@
   }
 
   // ==========================================
-  // 6. データ管理・CSV出力＆インポート（旧5列・新6列両対応）
+  // 6. データ管理・過去一括テキスト登録・CSV入出力
   // ==========================================
+  function parseFlexibleDate(token) {
+    const cleaned = token.replace(/[./]/g, "-");
+    const now = new Date();
+    let y, m, d;
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(cleaned)) {
+      [y, m, d] = cleaned.split("-").map(Number);
+    } else if (/^\d{1,2}-\d{1,2}$/.test(cleaned)) {
+      y = now.getFullYear();
+      [m, d] = cleaned.split("-").map(Number);
+      // 年を省略して未来日付になる場合は前年とみなす
+      if (new Date(y, m - 1, d).getTime() > now.getTime() + 86400000) {
+        y -= 1;
+      }
+    } else {
+      return null;
+    }
+    const dt = new Date(y, m - 1, d, 12, 0, 0);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return dt.getTime();
+  }
+
+  document.getElementById("bulk-import-btn").addEventListener("click", () => {
+    const raw = document.getElementById("bulk-text-input").value;
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length === 0) {
+      alert("登録する行を入力してください。");
+      return;
+    }
+
+    const parsed = [];
+    const errors = [];
+
+    lines.forEach((line, idx) => {
+      // カンマ区切り、または半角/全角スペース・タブ区切りに対応
+      const tokens = line.includes(",")
+        ? line.split(",").map(t => t.trim()).filter(Boolean)
+        : line.split(/[\s\u3000]+/).filter(Boolean);
+
+      if (tokens.length < 3) {
+        errors.push(`${idx + 1}行目: 項目不足（${line}）`);
+        return;
+      }
+
+      const ts = parseFlexibleDate(tokens[0]);
+      const category = tokens[1];
+      const amount = Number(tokens[2].replace(/[,円¥]/g, ""));
+      const memo = tokens.slice(3).join(" ");
+
+      if (!ts || !category || isNaN(amount) || amount <= 0) {
+        errors.push(`${idx + 1}行目: 形式エラー（${line}）`);
+        return;
+      }
+
+      parsed.push({
+        id: ts + "-" + Math.random().toString(36).slice(2, 6),
+        timestamp: ts,
+        category,
+        amount: Math.round(amount),
+        memo
+      });
+    });
+
+    if (errors.length > 0) {
+      alert("以下の行を読み取れませんでした。修正してから再実行してください：\n\n" + errors.slice(0, 5).join("\n"));
+      return;
+    }
+
+    const sumAmt = parsed.reduce((s, r) => s + r.amount, 0);
+    const preview = parsed.slice(0, 3).map(r =>
+      `・${formatLocalDate(r.timestamp)} ${r.category} ¥${r.amount.toLocaleString()}${r.memo ? ` [${r.memo}]` : ""}`
+    ).join("\n");
+
+    if (!confirm(`${parsed.length}件（合計 ¥${sumAmt.toLocaleString()}）を登録しますか？\n\n${preview}${parsed.length > 3 ? "\n..." : ""}`)) {
+      return;
+    }
+
+    records.push(...parsed);
+    sinceBackup += parsed.length;
+    saveRecords();
+    renderCategories();
+    renderDataView();
+    document.getElementById("bulk-text-input").value = "";
+    alert(`${parsed.length}件の過去データを登録しました！`);
+  });
+
   function renderDataView() {
     document.getElementById("total-records-label").textContent = `${records.length}件保存中`;
     const list = document.getElementById("all-logs-list");
     list.innerHTML = "";
-    [...records].reverse().slice(0, 60).forEach(r => {
+    [...records].reverse().slice(0, 80).forEach(r => {
       const memoHtml = r.memo ? `<span class="log-memo">[${escapeHtml(r.memo)}]</span>` : "";
       const div = document.createElement("div");
       div.className = "log-item";
       div.innerHTML = `
-        <span>${formatLocalDate(r.timestamp)} ${formatLocalTime(r.timestamp)} <strong>${escapeHtml(r.category)}</strong>${memoHtml}</span>
+        <span>${formatLocalDate(r.timestamp)} <strong>${escapeHtml(r.category)}</strong>${memoHtml}</span>
         <span style="flex-shrink:0;">¥${r.amount.toLocaleString()}</span>
       `;
       div.onclick = () => {
         const label = r.memo ? `${r.category} [${r.memo}]` : r.category;
-        if (confirm(`「${label} ¥${r.amount.toLocaleString()}」を削除しますか？`)) {
+        if (confirm(`「${formatLocalDate(r.timestamp)} ${label} ¥${r.amount.toLocaleString()}」を削除しますか？`)) {
           records = records.filter(item => item.id !== r.id);
           saveRecords();
           renderDataView();
@@ -1103,7 +1299,6 @@
         }
       });
 
-      records.sort((a, b) => a.timestamp - b.timestamp);
       saveRecords();
       renderCategories();
       renderDataView();
@@ -1130,7 +1325,6 @@
     samples.forEach(s => {
       records.push({ id: s.timestamp + "-" + Math.random().toString(36).slice(2, 6), ...s });
     });
-    records.sort((a, b) => a.timestamp - b.timestamp);
     saveRecords();
     renderCategories();
     renderDataView();
@@ -1140,6 +1334,7 @@
   document.getElementById("wipe-btn").addEventListener("click", () => {
     if (confirm("保存されている全データを完全に削除しますか？（CSVバックアップ済みか確認してください）")) {
       records = [];
+      lastAddedId = null;
       sinceBackup = 0;
       saveRecords();
       renderCategories();
@@ -1161,6 +1356,7 @@
   });
 
   // 初期化
+  resetDateToToday();
   renderCategories();
   applyKeypadMode();
   updateRecentBar();
