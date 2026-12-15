@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121417" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>LogLedger</title>
+
+  <!-- 1ファイル完結でPWAスタンドアロン起動させるためのインラインManifest -->
+  <link rel="manifest" id="inline-manifest" />
+
+  <style>
+    :root {
+      --bg: #121417;
+      --surface: #1b1f24;
+      --surface-hover: #252a32;
+      --border: #2e343d;
+      --text: #eceff4;
+      --text-muted: #8b949e;
+      --accent: #d4a359;
+      --accent-dim: rgba(212, 163, 89, 0.15);
+      --danger: #e06c75;
+      --success: #98c379;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 520px;
+      margin: 0 auto;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ナビゲーション */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 99px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    main {
+      flex: 1;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* 入力画面：ディスプレイ */
+    .display-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .selected-cat {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .amount-view {
+      font-size: 2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .amount-view span {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    /* カテゴリ選択グリッド */
+    .cat-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 112px;
+      overflow-y: auto;
+    }
+
+    .cat-chip {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .cat-chip.selected {
+      background: var(--accent);
+      color: #121417;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .new-cat-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* カスタムテンキー */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .key-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.35rem;
+      font-weight: 600;
+      padding: 14px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .key-btn:active {
+      background: var(--surface-hover);
+      transform: scale(0.98);
+    }
+
+    .key-btn.clear {
+      color: var(--danger);
+      font-size: 1rem;
+    }
+
+    .submit-btn {
+      grid-column: span 3;
+      background: var(--accent);
+      color: #121417;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .submit-btn:active {
+      opacity: 0.85;
+    }
+
+    /* トースト＆直前履歴 */
+    .recent-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .undo-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--danger);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* 統計カード */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      margin-top: 3px;
+      color: var(--text-muted);
+    }
+
+    .up { color: var(--danger); }
+    .down { color: var(--success); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 7px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    /* データ管理ボタン */
+    .action-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .action-btn.primary {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .log-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      padding: 6px 8px;
+      background: var(--bg);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="input">入力</button>
+    <button class="tab-btn" data-tab="stats">統計分析</button>
+    <button class="tab-btn" data-tab="data">データ<span id="backup-badge" class="badge" style="display:none;">!</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 入力タブ -->
+  <section id="view-input" class="view active">
+    <div class="display-card">
+      <div id="selected-cat-label" class="selected-cat">おやつ</div>
+      <div class="amount-view"><span id="amount-text">0</span><span>円</span></div>
+    </div>
+
+    <div class="cat-section">
+      <div id="cat-grid" class="cat-grid"></div>
+      <div class="new-cat-row">
+        <input type="text" id="new-cat-input" placeholder="選択肢になければ直接入力..." />
+      </div>
+    </div>
+
+    <div id="recent-bar" class="recent-bar" style="display:none;">
+      <span id="recent-text"></span>
+      <button id="undo-btn" class="undo-btn">取消</button>
+    </div>
+
+    <div class="keypad">
+      <button class="key-btn" data-key="7">7</button>
+      <button class="key-btn" data-key="8">8</button>
+      <button class="key-btn" data-key="9">9</button>
+      <button class="key-btn" data-key="4">4</button>
+      <button class="key-btn" data-key="5">5</button>
+      <button class="key-btn" data-key="6">6</button>
+      <button class="key-btn" data-key="1">1</button>
+      <button class="key-btn" data-key="2">2</button>
+      <button class="key-btn" data-key="3">3</button>
+      <button class="key-btn" data-key="0">0</button>
+      <button class="key-btn" data-key="00">00</button>
+      <button class="key-btn clear" data-key="C">C</button>
+      <button id="submit-btn" class="submit-btn">記録する</button>
+    </div>
+  </section>
+
+  <!-- 2. 統計分析タブ -->
+  <section id="view-stats" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>今月のサマリー（日常 vs 特別枠分離）</span>
+        <span id="current-month-label"></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">今月 総支出</div>
+          <div id="kpi-total" class="kpi-val">¥0</div>
+          <div id="kpi-count" class="kpi-sub">0件</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">日常ベースライン（外れ値除）</div>
+          <div id="kpi-base" class="kpi-val">¥0</div>
+          <div id="kpi-base-diff" class="kpi-sub">過去月中央値比 --</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">日常ペース 月末着地予測</div>
+          <div id="kpi-forecast" class="kpi-val">¥0</div>
+          <div id="kpi-forecast-note" class="kpi-sub">日割り線形予測</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">1回あたり中央値 / IQR</div>
+          <div id="kpi-median" class="kpi-val">¥0</div>
+          <div id="kpi-iqr" class="kpi-sub">IQR: ¥0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>カテゴリ別統計（金額降順・パレート）</span>
+        <span>CV = 変動係数</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>カテゴリ</th>
+              <th>合計</th>
+              <th>累積%</th>
+              <th>中央値</th>
+              <th>CV</th>
+            </tr>
+          </thead>
+          <tbody id="cat-stats-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>特別枠・高額スパイク判定ログ</span>
+        <span id="outlier-threshold-label"></span>
+      </div>
+      <div id="outlier-list" class="log-list"></div>
+    </div>
+  </section>
+
+  <!-- 3. データ管理タブ -->
+  <section id="view-data" class="view">
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card-title"><span>CSVエクスポート / インポート</span><span id="total-records-label">0件保存中</span></div>
+      <button id="export-csv-btn" class="action-btn primary">CSVをダウンロード（UTF-8 BOM付）</button>
+      <label class="action-btn" style="display:block;">
+        CSVから復元・追記インポート
+        <input type="file" id="import-csv-input" accept=".csv,text/csv" style="display:none;" />
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>直近の記録（タップで個別削除）</span></div>
+      <div id="all-logs-list" class="log-list"></div>
+    </div>
+
+    <div class="card" style="display:flex; gap:8px;">
+      <button id="seed-btn" class="action-btn" style="font-size:0.78rem;">テストデータ投入</button>
+      <button id="wipe-btn" class="action-btn" style="font-size:0.78rem; color:var(--danger);">全データ消去</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ==========================================
+  // 0. 改造用パラメータ設定（ここを弄って実験）
+  // ==========================================
+  const CONFIG = {
+    STORAGE_KEY: "log_ledger_records_v1",
+    BACKUP_COUNT_KEY: "log_ledger_since_backup_v1",
+    DEFAULT_CATEGORIES: ["おやつ", "コーヒー", "酒・コニャック", "食事", "日用品", "書籍", "交通"],
+    OUTLIER_IQR_MULTIPLIER: 1.5, // 外れ値判定のIQR倍率（大きくすると特別枠の基準が厳しくなる）
+    OUTLIER_MIN_FLOOR: 5000,     // どれだけ分布が小さくても、この金額未満は外れ値にしない下限
+    BACKUP_REMIND_COUNT: 10      // 何件入力ごとにバックアップ催促バッジを出すか
+  };
+
+  // ==========================================
+  // 1. インラインPWA Manifest生成（1ファイル完結用）
+  // ==========================================
+  (function setupInlineManifest() {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#121417"/><text x="96" y="122" font-size="92" text-anchor="middle" fill="#d4a359" font-family="sans-serif" font-weight="bold">¥</text></svg>`;
+    const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+    const manifest = {
+      name: "LogLedger",
+      short_name: "LogLedger",
+      start_url: location.href,
+      display: "standalone",
+      background_color: "#121417",
+      theme_color: "#121417",
+      icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    document.getElementById("inline-manifest").href = URL.createObjectURL(blob);
+  })();
+
+  // ==========================================
+  // 2. データストア管理（生ログのみ保存）
+  // ==========================================
+  let records = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || "[]");
+  let sinceBackup = Number(localStorage.getItem(CONFIG.BACKUP_COUNT_KEY) || "0");
+  let selectedCategory = CONFIG.DEFAULT_CATEGORIES[0];
+  let currentAmountStr = "0";
+
+  function saveRecords() {
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(records));
+    localStorage.setItem(CONFIG.BACKUP_COUNT_KEY, String(sinceBackup));
+    updateBackupBadge();
+  }
+
+  function updateBackupBadge() {
+    const badge = document.getElementById("backup-badge");
+    badge.style.display = sinceBackup >= CONFIG.BACKUP_REMIND_COUNT ? "inline-block" : "none";
+  }
+
+  // ローカル時刻でのYYYY-MM-DDおよびYYYY-MM取得（UTCズレ防止）
+  function formatLocalDate(ts) {
+    const d = new Date(ts);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatLocalTime(ts) {
+    const d = new Date(ts);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function getMonthKey(ts) {
+    return formatLocalDate(ts).slice(0, 7);
+  }
+
+  // ==========================================
+  // 3. 統計ユーティリティ関数
+  // ==========================================
+  function quantile(sortedArr, q) {
+    if (!sortedArr.length) return 0;
+    const pos = (sortedArr.length - 1) * q;
+    const base = Math.floor(pos);
+    const rest = pos - base;
+    if (sortedArr[base + 1] !== undefined) {
+      return sortedArr[base] + rest * (sortedArr[base + 1] - sortedArr[base]);
+    }
+    return sortedArr[base];
+  }
+
+  function calcStats(values) {
+    if (!values.length) return { sum: 0, mean: 0, median: 0, q1: 0, q3: 0, iqr: 0, sd: 0, cv: 0 };
+    const sorted = [...values].sort((a, b) => a - b);
+    const sum = sorted.reduce((a, b) => a + b, 0);
+    const mean = sum / sorted.length;
+    const median = quantile(sorted, 0.5);
+    const q1 = quantile(sorted, 0.25);
+    const q3 = quantile(sorted, 0.75);
+    const iqr = q3 - q1;
+    const variance = sorted.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / sorted.length;
+    const sd = Math.sqrt(variance);
+    const cv = mean > 0 ? sd / mean : 0;
+    return { sum, mean, median, q1, q3, iqr, sd, cv };
+  }
+
+  // ==========================================
+  // 4. UIレンダリング：入力画面
+  // ==========================================
+  function renderCategories() {
+    const freq = {};
+    CONFIG.DEFAULT_CATEGORIES.forEach(c => (freq[c] = 0));
+    records.forEach(r => {
+      freq[r.category] = (freq[r.category] || 0) + 1;
+    });
+
+    // 使用頻度降順でソート
+    const sortedCats = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
+    if (!sortedCats.includes(selectedCategory) && sortedCats.length > 0) {
+      selectedCategory = sortedCats[0];
+    }
+
+    const grid = document.getElementById("cat-grid");
+    grid.innerHTML = "";
+    sortedCats.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.className = "cat-chip" + (cat === selectedCategory ? " selected" : "");
+      btn.textContent = cat;
+      btn.onclick = () => {
+        selectedCategory = cat;
+        document.getElementById("new-cat-input").value = "";
+        updateInputDisplay();
+        renderCategories();
+      };
+      grid.appendChild(btn);
+    });
+    updateInputDisplay();
+  }
+
+  function updateInputDisplay() {
+    const customCat = document.getElementById("new-cat-input").value.trim();
+    document.getElementById("selected-cat-label").textContent = customCat || selectedCategory;
+    document.getElementById("amount-text").textContent = Number(currentAmountStr).toLocaleString();
+  }
+
+  function updateRecentBar() {
+    const bar = document.getElementById("recent-bar");
+    if (records.length === 0) {
+      bar.style.display = "none";
+      return;
+    }
+    const last = records[records.length - 1];
+    bar.style.display = "flex";
+    document.getElementById("recent-text").textContent =
+      `直前: ${last.category} ¥${last.amount.toLocaleString()} (${formatLocalTime(last.timestamp)})`;
+  }
+
+  // テンキーイベント
+  document.querySelectorAll(".key-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.key;
+      if (k === "C") {
+        currentAmountStr = "0";
+      } else {
+        if (currentAmountStr === "0") {
+          currentAmountStr = k === "00" ? "0" : k;
+        } else if (currentAmountStr.length < 8) {
+          currentAmountStr += k;
+        }
+      }
+      updateInputDisplay();
+    });
+  });
+
+  document.getElementById("new-cat-input").addEventListener("input", updateInputDisplay);
+
+  // 記録確定
+  document.getElementById("submit-btn").addEventListener("click", () => {
+    const amount = Number(currentAmountStr);
+    if (amount <= 0) return;
+    const customCat = document.getElementById("new-cat-input").value.trim();
+    const category = customCat || selectedCategory;
+
+    records.push({
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      timestamp: Date.now(),
+      category,
+      amount
+    });
+
+    selectedCategory = category;
+    currentAmountStr = "0";
+    document.getElementById("new-cat-input").value = "";
+    sinceBackup++;
+    saveRecords();
+    renderCategories();
+    updateRecentBar();
+  });
+
+  // 直前1件取消
+  document.getElementById("undo-btn").addEventListener("click", () => {
+    if (records.length === 0) return;
+    records.pop();
+    if (sinceBackup > 0) sinceBackup--;
+    saveRecords();
+    renderCategories();
+    updateRecentBar();
+  });
+
+  // ==========================================
+  // 5. UIレンダリング：統計分析画面
+  // ==========================================
+  function renderStats() {
+    const now = new Date();
+    const curMonth = getMonthKey(now.getTime());
+    document.getElementById("current-month-label").textContent = curMonth;
+
+    const allAmounts = records.map(r => r.amount);
+    const overall = calcStats(allAmounts);
+    const outlierThreshold = Math.max(
+      CONFIG.OUTLIER_MIN_FLOOR,
+      Math.round(overall.q3 + CONFIG.OUTLIER_IQR_MULTIPLIER * overall.iqr)
+    );
+    document.getElementById("outlier-threshold-label").textContent =
+      `閾値: ¥${outlierThreshold.toLocaleString()}超`;
+
+    // 今月データ
+    const curRecords = records.filter(r => getMonthKey(r.timestamp) === curMonth);
+    const curTotal = curRecords.reduce((s, r) => s + r.amount, 0);
+    const curBaseRecords = curRecords.filter(r => r.amount <= outlierThreshold);
+    const curBaseTotal = curBaseRecords.reduce((s, r) => s + r.amount, 0);
+
+    // 過去月の日常ベースライン中央値
+    const pastMonthBaseMap = {};
+    records.forEach(r => {
+      const m = getMonthKey(r.timestamp);
+      if (m !== curMonth && r.amount <= outlierThreshold) {
+        pastMonthBaseMap[m] = (pastMonthBaseMap[m] || 0) + r.amount;
+      }
+    });
+    const pastMonthTotals = Object.values(pastMonthBaseMap);
+    const pastBaseMedian = pastMonthTotals.length ? calcStats(pastMonthTotals).median : null;
+
+    // 日割り月末着地予測（日常支出ベース）
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const elapsedDays = Math.max(1, now.getDate());
+    const forecastBase = Math.round((curBaseTotal / elapsedDays) * daysInMonth);
+
+    document.getElementById("kpi-total").textContent = `¥${curTotal.toLocaleString()}`;
+    document.getElementById("kpi-count").textContent = `${curRecords.length}件（特別枠 ${curRecords.length - curBaseRecords.length}件）`;
+
+    document.getElementById("kpi-base").textContent = `¥${curBaseTotal.toLocaleString()}`;
+    const diffEl = document.getElementById("kpi-base-diff");
+    if (pastBaseMedian !== null && pastBaseMedian > 0) {
+      const diffPct = Math.round(((curBaseTotal - pastBaseMedian) / pastBaseMedian) * 100);
+      diffEl.textContent = `過去月中央値比 ${diffPct >= 0 ? "+" : ""}${diffPct}% (¥${Math.round(pastBaseMedian).toLocaleString()})`;
+      diffEl.className = "kpi-sub " + (diffPct > 10 ? "up" : "down");
+    } else {
+      diffEl.textContent = "過去月データ蓄積待ち";
+      diffEl.className = "kpi-sub";
+    }
+
+    document.getElementById("kpi-forecast").textContent = `¥${forecastBase.toLocaleString()}`;
+    document.getElementById("kpi-forecast-note").textContent = `${elapsedDays}/${daysInMonth}日経過時点の日常ペース`;
+
+    document.getElementById("kpi-median").textContent = `¥${Math.round(overall.median).toLocaleString()}`;
+    document.getElementById("kpi-iqr").textContent = `IQR: ¥${Math.round(overall.iqr).toLocaleString()}`;
+
+    // カテゴリ別統計テーブル（全期間パレート分析）
+    const catGroups = {};
+    records.forEach(r => {
+      if (!catGroups[r.category]) catGroups[r.category] = [];
+      catGroups[r.category].push(r.amount);
+    });
+
+    const catStatsList = Object.entries(catGroups).map(([cat, vals]) => {
+      const st = calcStats(vals);
+      return { cat, ...st, count: vals.length };
+    }).sort((a, b) => b.sum - a.sum);
+
+    const tbody = document.getElementById("cat-stats-body");
+    tbody.innerHTML = "";
+    let cumSum = 0;
+    catStatsList.forEach(item => {
+      cumSum += item.sum;
+      const cumPct = overall.sum > 0 ? Math.round((cumSum / overall.sum) * 100) : 0;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.cat} <span style="color:var(--text-muted);font-size:0.7rem;">(${item.count})</span></td>
+        <td>¥${item.sum.toLocaleString()}</td>
+        <td>${cumPct}%</td>
+        <td>¥${Math.round(item.median).toLocaleString()}</td>
+        <td>${item.cv.toFixed(2)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // 外れ値（特別枠）一覧と購入間隔
+    const outliers = records
+      .filter(r => r.amount > outlierThreshold)
+      .sort((a, b) => a.timestamp - b.timestamp);
+
+    const outlierContainer = document.getElementById("outlier-list");
+    outlierContainer.innerHTML = "";
+    if (outliers.length === 0) {
+      outlierContainer.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);">該当データなし</div>`;
+    } else {
+      outliers.forEach((o, idx) => {
+        let intervalText = "初回";
+        if (idx > 0) {
+          const daysDiff = Math.round((o.timestamp - outliers[idx - 1].timestamp) / (1000 * 60 * 60 * 24));
+          intervalText = `前回から${daysDiff}日後`;
+        }
+        const div = document.createElement("div");
+        div.className = "log-item";
+        div.innerHTML = `
+          <span><strong>${o.category}</strong> <span style="color:var(--text-muted);font-size:0.75rem;">${formatLocalDate(o.timestamp)} (${intervalText})</span></span>
+          <span style="color:var(--accent);font-weight:700;">¥${o.amount.toLocaleString()}</span>
+        `;
+        outlierContainer.prepend(div);
+      });
+    }
+  }
+
+  // ==========================================
+  // 6. データ管理・CSV出力＆インポート
+  // ==========================================
+  function renderDataView() {
+    document.getElementById("total-records-label").textContent = `${records.length}件保存中`;
+    const list = document.getElementById("all-logs-list");
+    list.innerHTML = "";
+    [...records].reverse().slice(0, 50).forEach(r => {
+      const div = document.createElement("div");
+      div.className = "log-item";
+      div.innerHTML = `
+        <span>${formatLocalDate(r.timestamp)} ${formatLocalTime(r.timestamp)} <strong>${r.category}</strong></span>
+        <span>¥${r.amount.toLocaleString()}</span>
+      `;
+      div.onclick = () => {
+        if (confirm(`「${r.category} ¥${r.amount.toLocaleString()}」を削除しますか？`)) {
+          records = records.filter(item => item.id !== r.id);
+          saveRecords();
+          renderDataView();
+          renderCategories();
+        }
+      };
+      list.appendChild(div);
+    });
+  }
+
+  // CSV出力（BOM付UTF-8）
+  document.getElementById("export-csv-btn").addEventListener("click", () => {
+    if (records.length === 0) {
+      alert("出力するデータがありません。");
+      return;
+    }
+    const header = "timestamp,date,time,category,amount\n";
+    const rows = records.map(r => {
+      const safeCat = `"${String(r.category).replace(/"/g, '""')}"`;
+      return `${r.timestamp},${formatLocalDate(r.timestamp)},${formatLocalTime(r.timestamp)},${safeCat},${r.amount}`;
+    }).join("\n");
+
+    const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+    const blob = new Blob([bom, header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `logledger_${formatLocalDate(Date.now())}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    sinceBackup = 0;
+    saveRecords();
+  });
+
+  // CSVインポート（復元・マージ）
+  document.getElementById("import-csv-input").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = ev.target.result.replace(/^\uFEFF/, "");
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      const existingKeys = new Set(records.map(r => `${r.timestamp}_${r.category}_${r.amount}`));
+      let added = 0;
+
+      lines.slice(1).forEach(line => {
+        // シンプルなCSV列分割（ダブルクォート対応）
+        const cols = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
+        if (!cols || cols.length < 5) return;
+        const ts = Number(cols[0]);
+        const cat = cols[3].replace(/^"|"$/g, "").replace(/""/g, '"');
+        const amt = Number(cols[4]);
+        if (!isNaN(ts) && cat && !isNaN(amt)) {
+          const key = `${ts}_${cat}_${amt}`;
+          if (!existingKeys.has(key)) {
+            records.push({ id: ts + "-" + Math.random().toString(36).slice(2, 6), timestamp: ts, category: cat, amount: amt });
+            existingKeys.add(key);
+            added++;
+          }
+        }
+      });
+
+      records.sort((a, b) => a.timestamp - b.timestamp);
+      saveRecords();
+      renderCategories();
+      renderDataView();
+      alert(`${added}件の新規データをインポートしました。`);
+    };
+    reader.readAsText(file, "UTF-8");
+    e.target.value = "";
+  });
+
+  // テストデータ投入
+  document.getElementById("seed-btn").addEventListener("click", () => {
+    if (!confirm("統計画面の確認用にサンプルデータを追加しますか？")) return;
+    const now = Date.now();
+    const day = 86400000;
+    const samples = [
+      { timestamp: now - 35 * day, category: "おやつ", amount: 320 },
+      { timestamp: now - 32 * day, category: "コーヒー", amount: 1800 },
+      { timestamp: now - 28 * day, category: "食事", amount: 1100 },
+      { timestamp: now - 20 * day, category: "酒・コニャック", amount: 23500 },
+      { timestamp: now - 12 * day, category: "書籍", amount: 2400 },
+      { timestamp: now - 5 * day, category: "おやつ", amount: 280 },
+      { timestamp: now - 2 * day, category: "コーヒー", amount: 2200 },
+      { timestamp: now - 1 * day, category: "酒・コニャック", amount: 26000 }
+    ];
+    samples.forEach(s => {
+      records.push({ id: s.timestamp + "-" + Math.random().toString(36).slice(2, 6), ...s });
+    });
+    records.sort((a, b) => a.timestamp - b.timestamp);
+    saveRecords();
+    renderCategories();
+    renderDataView();
+    alert("サンプルデータを追加しました。「統計分析」タブで確認できます。");
+  });
+
+  // 全消去
+  document.getElementById("wipe-btn").addEventListener("click", () => {
+    if (confirm("保存されている全データを完全に削除しますか？（CSVバックアップ済みか確認してください）")) {
+      records = [];
+      sinceBackup = 0;
+      saveRecords();
+      renderCategories();
+      renderDataView();
+      updateRecentBar();
+    }
+  });
+
+  // タブ切り替え
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.dataset.tab;
+      document.getElementById("view-" + target).classList.add("active");
+      if (target === "stats") renderStats();
+      if (target === "data") renderDataView();
+    });
+  });
+
+  // 初期化
+  renderCategories();
+  updateRecentBar();
+  updateBackupBadge();
+</script>
+</body>
+</html>
