@@ -320,6 +320,37 @@
       margin-top: 2px;
     }
 
+    .quote-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .rarity-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+    .rarity-N   { background: rgba(139, 148, 158, 0.2); color: #8b949e; border: 1px solid #8b949e; }
+    .rarity-R   { background: rgba(97, 175, 239, 0.2);  color: #61afef; border: 1px solid #61afef; }
+    .rarity-SR  { background: rgba(198, 120, 221, 0.2); color: #c678dd; border: 1px solid #c678dd; }
+    .rarity-SSR { background: rgba(212, 163, 89, 0.28); color: #f0c674; border: 1px solid #f0c674; box-shadow: 0 0 8px rgba(212, 163, 89, 0.45); }
+    .rarity-UR  { background: linear-gradient(90deg, #e06c75, #d4a359, #98c379, #61afef, #c678dd); color: #121417; border: none; box-shadow: 0 0 10px rgba(212, 163, 89, 0.7); }
+
+    .sim-quote.glow-SSR {
+      background: rgba(212, 163, 89, 0.08);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .sim-quote.glow-UR {
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.14), rgba(198, 120, 221, 0.14));
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
     /* カテゴリ選択 */
     .cat-grid {
       display: flex;
@@ -1235,25 +1266,89 @@
   };
 
   // 不要なモノ（純ノイズ・衝動出金）を買おうとしたときに表示される箴言リスト（自由に追加可能）
-  const NOISE_QUOTES = [
-    { text: "渇愛から憂いが生じ、渇愛から恐れが生じる。渇愛を離れた者に憂いはなく、どうして恐れがあろうか。", author: "仏陀『ダンマパダ』" },
-    { text: "健康は最大の利得であり、足るを知ることは最上の富である。", author: "仏陀『ダンマパダ』" },
-    { text: "戦場で百万の敵に勝つよりも、ただ己れ自身に打ち克つ者こそ、最上の勝利者である。", author: "仏陀『ダンマパダ』" },
-    { text: "雨漏りする屋根を雨が突き通すように、修められていない心には貪欲が突き通す。", author: "仏陀『ダンマパダ』" },
-    { text: "あらゆる支出には、それによって諦めた『本当に欲しかった何か』という機会費用が貼り付いている。", author: "リチャード・セイラー（行動経済学）" },
-    { text: "今この瞬間の小さな快楽は、未来の自分が味わうはずだった大きな満足を不当に割り引いている。", author: "行動経済学（双曲割引）" },
-    { text: "自動操縦（システム1）で財布を開くのをやめよ。立ち止まって考えるだけで衝動の半分は消える。", author: "ダニエル・カーネマン（行動経済学）" },
-    { text: "支払いの痛みが麻痺しているなら、意識的に痛みを取り戻す仕掛けを持たねばならない。", author: "ダン・アリエリー（行動経済学）" },
-    { text: "誘惑に打ち克つ最良の方法は、意志力で耐えることではなく、誘惑の手前で自分を縛っておくことだ。", author: "ジョン・エルスター（合理性理論）" },
-    { text: "貧しいとは、少ししか持たないことではない。さらに多くを欲しがることである。", author: "セネカ『倫理書簡集』" },
-    { text: "何を買うかではなく、何を買わずに済ませられるかに、その人の自由の大きさが表れる。", author: "セネカ" },
-    { text: "市場を歩きながら『なんとまあ、私に不要なものの多いことか』と笑える者は幸いである。", author: "ソクラテス" },
-    { text: "欲望に振り回される者は、たとえ王冠を被っていても奴隷にすぎない。", author: "エピクテトス" },
-    { text: "足るを知る者は富み、強めて行う者は志あり。", author: "老子『道徳経』" },
-    { text: "五色は人の目をして盲ならしめ、難得の貨は人の行いをして妨げしむ。", author: "老子『道徳経』" },
-    { text: "小さな満足を無数に買い集める者は、たった一つの偉大な歓喜を味わう余白を失う。", author: "断章" }
-  ];
+  const RARITY_WEIGHTS = { N: 45, R: 30, SR: 16, SSR: 7, UR: 2 };
 
+  const NOISE_QUOTES = [
+    // === N (Normal: 日常の気づき・行動経済学の基本・格言) ===
+    { rarity: "N", text: "小さな出費に気をつけよ。小さな漏れが大きな船を沈める。", author: "ベンジャミン・フランクリン", source: "『貧しきリチャードの暦』" },
+    { rarity: "N", text: "必要のないものを買っていると、やがて必要なものを売ることになる。", author: "ウォーレン・バフェット", source: "株主総会発言録" },
+    { rarity: "N", text: "過ちて改めざる、これを過ちという。", author: "孔子", source: "『論語』衛霊公第十五" },
+    { rarity: "N", text: "吾唯足知（われ ただ たるをしる）。", author: "禅語", source: "京都・龍安寺 蹲踞の銘" },
+    { rarity: "N", text: "人が『無料』や『限定』という言葉を見た瞬間、本来の価値計算は停止する。", author: "ダン・アリエリー", source: "『予想どおりに不合理』" },
+    { rarity: "N", text: "同じ1万円でも、心の財布のラベル次第で人は驚くほど雑に使ってしまう。", author: "リチャード・セイラー", source: "『メンタル・アカウンティング』" },
+    { rarity: "N", text: "選択肢が多すぎると、人はかえって幸福度を下げ、後悔を増やす。", author: "バリー・シュヴァルツ", source: "『選択のパラドックス』" },
+    { rarity: "N", text: "意志力は筋肉と同じで、一日の終わりに近づくほど消耗し、誘惑に負けやすくなる。", author: "ロイ・バウマイスター", source: "『自我消耗（Ego Depletion）』" },
+    { rarity: "N", text: "『今回だけ特別』という例外を一度許すと、規律の堤防は一気に決壊する。", author: "J.ポリヴィ & P.ハーマン", source: "『どうにでもなれ効果（What-the-hell Effect）』" },
+    { rarity: "N", text: "今すぐマシュマロを1個食べるか、15分待って2個手に入れるか。差はそこで決まる。", author: "ウォルター・ミシェル", source: "『マシュマロ実験』" },
+    { rarity: "N", text: "カードやスマホ決済は痛みを麻痺させる麻薬だ。現金が財布から消える重みを思い出せ。", author: "デイヴ・ラムジー", source: "『The Total Money Makeover』" },
+    { rarity: "N", text: "ファッションは色褪せるが、スタイル（自分の軸）だけは永遠に残る。", author: "ココ・シャネル", source: "語録" },
+    { rarity: "N", text: "広告とは、必要のないものを、見栄を張るために買わせる技術である。", author: "ウィル・ロジャース", source: "新聞コラム" },
+    { rarity: "N", text: "心が物に使われるな。心が物を使え。", author: "禅語", source: "『維摩経』由来" },
+    { rarity: "N", text: "無知な者の欲望は、その人を滅ぼす。", author: "ソロモン（伝）", source: "『旧約聖書』箴言 第21章25節" },
+    { rarity: "N", text: "食べて飲め、だが浪費するな。神は浪費する者を好まれない。", author: "イスラム聖典", source: "『クルアーン』第7章31節" },
+    { rarity: "N", text: "始末大明神の御託宣に任せ、無用の費えを省くべし。", author: "井原西鶴", source: "『日本永代蔵』" },
+    { rarity: "N", text: "人の心を縛る鎖は、最初は軽すぎて感じられないほどだが、やがて断ち切れぬほど重くなる。", author: "サミュエル・ジョンソン", source: "『ランブラー』誌" },
+    { rarity: "N", text: "少ないもので満足できない者には、何を与えても満足させることはできない。", author: "エピクロス", source: "『断片集』" },
+    { rarity: "N", text: "今この瞬間の小さな快楽は、未来の自分が味わうはずだった大きな満足を不当に割り引いている。", author: "行動経済学", source: "『双曲割引（Hyperbolic Discounting）』" },
+
+    // === R (Rare: 哲学・文学・心理学の鋭い視点) ===
+    { rarity: "R", text: "自動操縦（システム1）で財布を開くのをやめよ。立ち止まって考えるだけで衝動の半分は消える。", author: "ダニエル・カーネマン", source: "『ファスト＆スロー』" },
+    { rarity: "R", text: "あらゆる支出には、それによって諦めた『本当に欲しかった何か』という機会費用が貼り付いている。", author: "リチャード・セイラー", source: "『セイラー教授の行動経済学入門』" },
+    { rarity: "R", text: "未来の自分のために今我慢するのは、まるで『見知らぬ他人』にお金を渡すように感じられる。", author: "ハル・ハーシュフィールド", source: "『Future Self-Continuity』研究" },
+    { rarity: "R", text: "一度『自分のもの』と思った瞬間、人は過大な価値を感じて手放せなくなる（保有効果）。", author: "リチャード・セイラー", source: "『Endowment Effect』論文" },
+    { rarity: "R", text: "支払いの痛みが麻痺しているなら、意識的に痛みを取り戻す仕掛けを持たねばならない。", author: "ダン・アリエリー", source: "『Pain of Paying』研究" },
+    { rarity: "R", text: "誘惑に打ち克つ最良の方法は、意志力で耐えることではなく、誘惑の手前で自分を縛っておくことだ。", author: "ジョン・エルスター", source: "『ユリシーズとセイレーン』" },
+    { rarity: "R", text: "貧しいとは、少ししか持たないことではない。さらに多くを欲しがることである。", author: "セネカ", source: "『倫理書簡集』第2書簡" },
+    { rarity: "R", text: "何を買うかではなく、何を買わずに済ませられるかに、その人の自由の大きさが表れる。", author: "セネカ", source: "『倫理書簡集』" },
+    { rarity: "R", text: "われわれの所有物がわれわれを支配し始めたとき、われわれは自由を失う。", author: "セネカ", source: "『幸福な人生について』" },
+    { rarity: "R", text: "自由とは、欲望を満たすことではなく、欲望そのものを手放すことによって得られる。", author: "エピクテトス", source: "『語録（ディскурスイ）』第4巻" },
+    { rarity: "R", text: "外部のモノに心を奪われるな。それはあなたの力ではどうにもならない領域の出来事だ。", author: "マルクス・アウレリウス", source: "『自省録』第4巻" },
+    { rarity: "R", text: "持っていないものを欲しがって、今持っているものを台無しにするな。", author: "エピクロス", source: "『ヴァチカン断片』第35番" },
+    { rarity: "R", text: "あらゆるものの値段を知っていて、何ものの価値も知らない人間がいる。", author: "オスカー・ワイルド", source: "『ウィンダミア卿夫人の扇』第3幕" },
+    { rarity: "R", text: "もしそれが本当にあなたを幸せにするものなら、一晩寝て考えても、明日また同じように欲しいはずだ。", author: "アーネスト・ヘミングウェイ", source: "書簡・語録" },
+    { rarity: "R", text: "人は心で見なければ、ものごとはよく見えない。肝心なことは、目に見えないんだよ。", author: "サン＝テグジュペリ", source: "『星の王子さま』第21章" },
+    { rarity: "R", text: "人は、おのれをつづまやかにし、おごりを退けて財をもたず、世をむさぼらざらむぞ、いみじかるべき。", author: "吉田兼好", source: "『徒然草』第18段" },
+    { rarity: "R", text: "名利に使はれて、静かなる暇なく、一生を苦しむるこそ、愚かなれ。", author: "吉田兼好", source: "『徒然草』第38段" },
+    { rarity: "R", text: "ゆく河の流れは絶えずして、しかももとの水にあらず。よどみに浮かぶうたかたは、かつ消えかつ結びて……。", author: "鴨長明", source: "『方丈記』冒頭" },
+    { rarity: "R", text: "あなたの宝のあるところに、あなたの心もあるからである。", author: "イエス・キリスト", source: "『新約聖書』マタイによる福音書 第6章21節" },
+    { rarity: "R", text: "すべてが許されている。しかし、すべてが益になるわけではない。", author: "使徒パウロ", source: "『新約聖書』コリントの信徒への手紙一 第10章23節" },
+
+    // === SR (Super Rare: 深い哲学・経典・社会批評の核心) ===
+    { rarity: "SR", text: "何かを買うとき、われわれはそれを金で買うのではない。その金を得るために費やした『命の時間』で買うのだ。", author: "H.D.ソロー", source: "『ウォールデン 森の生活』" },
+    { rarity: "SR", text: "ある人の豊かさは、その人が手放すことのできるものの数に比例する。", author: "H.D.ソロー", source: "『ウォールデン 森の生活』第2章" },
+    { rarity: "SR", text: "所有の喜びは、所有した瞬間に色褪せ始める。", author: "A.ショーペンハウアー", source: "『幸福について（余録と補遺）』" },
+    { rarity: "SR", text: "小事において自らを律することができぬ者は、大事においても自らを律することはできない。", author: "F.ニーチェ", source: "『人間的な、あまりに人間的な』" },
+    { rarity: "SR", text: "現代人は労働から解放されたのではなく、休む間もなく消費と刺激を追い求める『自己搾取』の輪の中にいる。", author: "ビョンチョル・ハン", source: "『疲労社会』" },
+    { rarity: "SR", text: "われわれはモノそのものを買っているのではない。モノに貼り付けられた『記号』を買わされているのだ。", author: "J.ボードリヤール", source: "『消費社会の神話と構造』" },
+    { rarity: "SR", text: "大衆とは、自らに特別な資格を求めず、ただ流されるままに消費する存在である。", author: "オルテガ・イ・ガセット", source: "『大衆の反逆』" },
+    { rarity: "SR", text: "所願を成じて後、暇ありて道に向かはんとせば、所願尽くべからず（欲望を全部叶えてから節制しようとしても終わりはない）。", author: "吉田兼好", source: "『徒然草』第241段" },
+    { rarity: "SR", text: "銀を愛する者は銀をもって満足せず、富を愛する者は収入をもって満足しない。これもまた空である。", author: "コヘレト（伝）", source: "『旧約聖書』コヘレトの言葉 第5章10節" },
+    { rarity: "SR", text: "真の豊かさとは、財産の多さではなく、心の豊かさ（満足）にある。", author: "預言者ムハンマド", source: "『サヒーフ・アル＝ブハーリー』ハディース" },
+    { rarity: "SR", text: "欲望の炎に油を注いで鎮めようとする者は愚かである。手放すことによってのみ静寂が訪れる。", author: "クリシュナ", source: "『バガヴァッド・ギーター』第2章" },
+    { rarity: "SR", text: "一人の人間がどれだけの土地を必要とするか？――結局のところ、頭から足先までの六フィートだけだ。", author: "レフ・トルストイ", source: "『人にはどれほどの土地がいるか』" },
+    { rarity: "SR", text: "無一物中無尽蔵（何も持たぬところにこそ、尽きせぬ豊かさがある）。", author: "蘇東坡", source: "『十八大阿羅漢頌』／禅語" },
+    { rarity: "SR", text: "雨漏りする屋根を雨が突き通すように、修められていない心には貪欲が突き通す。", author: "仏陀（釈尊）", source: "『ダンマパダ（法句経）』第13偈" },
+    { rarity: "SR", text: "欲望の火には終わりがない。薪をくべるほど炎は燃え盛る。", author: "仏陀（釈尊）", source: "『ダンマパダ（法句経）』第186偈" },
+
+    // === SSR (Super Special Rare: 仏陀・老荘・大哲人の真髄) ===
+    { rarity: "SSR", text: "渇愛から憂いが生じ、渇愛から恐れが生じる。渇愛を離れた者に憂いはなく、どうして恐れがあろうか。", author: "仏陀（釈尊）", source: "『ダンマパダ（法句経）』第216偈" },
+    { rarity: "SSR", text: "健康は最大の利得であり、足るを知ることは最上の富である。", author: "仏陀（釈尊）", source: "『ダンマパダ（法句経）』第204偈" },
+    { rarity: "SSR", text: "戦場で百万の敵に勝つよりも、ただ己れ自身に打ち克つ者こそ、最上の勝利者である。", author: "仏陀（釈尊）", source: "『ダンマパダ（法句経）』第103偈" },
+    { rarity: "SSR", text: "少欲知足（しょうよくちそく）――多くを求めず、今あるものに足るを知れ。", author: "仏陀（釈尊）", source: "『仏垂般涅槃略説教誡経（遺教経）』" },
+    { rarity: "SSR", text: "甚だ愛すれば必ず大いに費やし、多く蔵すれば必ず厚く亡う（執着が深ければそれだけ多くを失う）。", author: "老子", source: "『道徳経』第44章" },
+    { rarity: "SSR", text: "五色は人の目をして盲ならしめ、難得の貨は人の行いをして妨げしむ。", author: "老子", source: "『道徳経』第12章" },
+    { rarity: "SSR", text: "鷦鷯（しょうりょう）深林に巣くうも一枝に過ぎず、偃鼠（えんそ）河に飲むも満腹に過ぎず。", author: "荘子", source: "『荘子』内篇・逍遙遊第一" },
+    { rarity: "SSR", text: "市場を歩きながら『なんとまあ、私に不要なものの多いことか』と笑える者は幸いである。", author: "ソクラテス", source: "ディオゲネス・ラエルティオス『ギリシア哲学者列伝』" },
+    { rarity: "SSR", text: "樽一つあれば十分だ。太陽の光を遮らないでくれ。", author: "ディオゲネス", source: "プルタルコス『対比列伝（アレクサンドロス伝）』" },
+    { rarity: "SSR", text: "最大の富とは、わずかなもので満足する心である。", author: "プラトン", source: "『法律（ノモイ）』第5巻" },
+
+    // === UR (Ultra Rare: 超低確率降臨・究極のメタ箴言) ===
+    { rarity: "UR", text: "【UR降臨】語りえぬものについては、沈黙せねばならない。――メモに書けぬほどの買い物なら、今すぐ棚へ戻せ。", author: "L.ウィトゲンシュタイン（翻案）", source: "『論理哲学論考』命題7" },
+    { rarity: "UR", text: "【UR降臨】小さな満足を無数に買い集める者は、たった一つの偉大な歓喜を味わう余白を失う。", author: "断章", source: "『LogLedger 禁欲録』" },
+    { rarity: "UR", text: "【UR降臨】Okane tameru -> Okane tsukau -> Kanashii. Stop be Kanashii. Watashi wa STAR.", author: "STARの啓示", source: "『Okane 創世記』" },
+    { rarity: "UR", text: "【UR降臨】あなたが求めている至高の1本もまた、あなたを求めている。偽物の小銭の誘惑で道草を食うな。", author: "ジャラール・ウッディーン・ルーミー", source: "『精神的マスナヴィー』" },
+    { rarity: "UR", text: "【UR降臨】誘惑に抵抗する唯一の方法は、それに屈することだ――ただし、今日だけは左の緑のボタン（やめる）を押せ。", author: "オスカー・ワイルド（翻案）", source: "『ドリアン・グレイの肖像』第2章" }
+  ];
   // ==========================================
   // 1. インラインPWA Manifest生成
   // ==========================================
@@ -1311,18 +1406,34 @@
   let defenseToastText = "";
   let defenseToastTimer = null;
 
-  let currentQuoteIndex = Math.floor(Math.random() * NOISE_QUOTES.length);
+  let currentQuoteIndex = 0;
   let wasWarningState = false;
 
-  function pickNextQuote() {
+  function pickNextQuote(boostRare = false) {
     if (NOISE_QUOTES.length <= 1) return;
-    let next = currentQuoteIndex;
-    while (next === currentQuoteIndex) {
-      next = Math.floor(Math.random() * NOISE_QUOTES.length);
-    }
-    currentQuoteIndex = next;
-  }
+    const weights = NOISE_QUOTES.map(q => {
+      let w = RARITY_WEIGHTS[q.rarity] || 10;
+      if (boostRare && (q.rarity === "SR" || q.rarity === "SSR" || q.rarity === "UR")) {
+        w *= 2.2;
+      }
+      return w;
+    });
+    const totalWeight = weights.reduce((a, b) => a + b, 0);
 
+    for (let attempt = 0; attempt < 5; attempt++) {
+      let r = Math.random() * totalWeight;
+      for (let i = 0; i < NOISE_QUOTES.length; i++) {
+        r -= weights[i];
+        if (r <= 0) {
+          if (i !== currentQuoteIndex || attempt === 4) {
+            currentQuoteIndex = i;
+            return;
+          }
+          break;
+        }
+      }
+    }
+  }
   function setInterventionStartDate(newDateStr) {
     if (!newDateStr) return;
     interventionStartDate = newDateStr;
@@ -1894,18 +2005,30 @@
     const tName = targetConfig.name || CONFIG.DEFAULT_TARGET_NAME;
 
     // 不要なモノ（純ノイズ）または衝動的なATM追加出金に入ったら名言ブレーキを表示
+    // 不要なモノ（純ノイズ）または衝動的なATM追加出金に入ったら名言ガチャ発動
     const isWarnState = ev.state === "noise" || ev.state === "atm";
+    const shouldBoost = m.quad.pureNoise.count >= 3;
     if (isWarnState && !wasWarningState) {
-      pickNextQuote();
+      pickNextQuote(shouldBoost);
     }
     wasWarningState = isWarnState;
 
     if (isWarnState && NOISE_QUOTES.length > 0) {
       const q = NOISE_QUOTES[currentQuoteIndex % NOISE_QUOTES.length];
+      const rar = q.rarity || "N";
       quoteEl.style.display = "block";
-      quoteEl.innerHTML = `「${escapeHtml(q.text)}」<span class="sim-quote-author">―― ${escapeHtml(q.author)} <span style="opacity:0.65;">↻</span></span>`;
+      quoteEl.className = `sim-quote glow-${rar}`;
+      quoteEl.innerHTML = `
+        <div class="quote-header">
+          <span class="rarity-badge rarity-${rar}">${rar}</span>
+          <span style="font-size:0.65rem;color:var(--text-muted);">タップで再抽選 ↻</span>
+        </div>
+        <div>「${escapeHtml(q.text)}」</div>
+        <span class="sim-quote-author">―― ${escapeHtml(q.author)}（${escapeHtml(q.source)}）</span>
+      `;
     } else {
       quoteEl.style.display = "none";
+      quoteEl.className = "sim-quote";
     }
 
     panel.className = "sim-panel";
