@@ -1973,7 +1973,7 @@
       : CONFIG.NOISE_FIXED_DEFAULT;
 
     const controlRecords = records.filter(r => isControlTimestamp(r.timestamp));
-    const activeRecords = records.filter(r => !isControlTimestamp(r.timestamp));
+    const activeRecords = records;
     const activeIncomeRecords = incomeRecords.filter(r => !isControlTimestamp(r.timestamp));
 
     const activeSpendRecords = activeRecords.filter(r => !r.isAtmWithdraw);
