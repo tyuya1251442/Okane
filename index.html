@@ -27,6 +27,8 @@
       --success-dim: rgba(152, 195, 121, 0.15);
       --info: #61afef;
       --info-dim: rgba(97, 175, 239, 0.15);
+      --purple: #c678dd;
+      --purple-dim: rgba(198, 120, 221, 0.15);
       --radius: 12px;
     }
 
@@ -132,6 +134,11 @@
       background: linear-gradient(180deg, rgba(97, 175, 239, 0.08), var(--surface));
     }
 
+    .display-card.control-active {
+      border-color: var(--purple);
+      background: linear-gradient(180deg, rgba(198, 120, 221, 0.08), var(--surface));
+    }
+
     .display-left {
       display: flex;
       flex-direction: column;
@@ -180,6 +187,11 @@
     .date-picker.is-past {
       color: var(--accent);
       border-color: var(--accent);
+    }
+
+    .date-picker.is-control {
+      color: var(--purple);
+      border-color: var(--purple);
     }
 
     .pin-btn {
@@ -238,7 +250,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* リアルタイム事前試算パネル（Simulate Before Pay） */
+    /* リアルタイム事前試算パネル ＋ 名言ブレーキ */
     .sim-panel {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -264,6 +276,11 @@
       background: var(--accent-dim);
     }
 
+    .sim-panel.sim-control {
+      border-color: var(--purple);
+      background: var(--purple-dim);
+    }
+
     .sim-panel.sim-defense-toast {
       border-color: var(--success);
       background: var(--success-dim);
@@ -282,6 +299,25 @@
       color: var(--text);
       margin-top: 2px;
       opacity: 0.92;
+    }
+
+    .sim-quote {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.16);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sim-quote-author {
+      display: block;
+      text-align: right;
+      font-size: 0.68rem;
+      color: var(--accent);
+      margin-top: 2px;
     }
 
     /* カテゴリ選択 */
@@ -373,7 +409,7 @@
       color: var(--text-muted);
     }
 
-    /* 特殊モード切替行（ATM追加出金 ＆ 前借りチケット） */
+    /* 特殊モード切替行 */
     .special-modes-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -476,7 +512,7 @@
       font-size: 0.92rem;
     }
 
-    /* 2択アクションバー（やめる[防衛] vs Confirm[支払う]） */
+    /* 2択アクションバー */
     .action-split-row {
       display: grid;
       grid-template-columns: 1fr 1.25fr;
@@ -540,6 +576,11 @@
 
     .submit-btn.atm-mode {
       background: var(--info);
+      color: #121417;
+    }
+
+    .submit-btn.control-mode {
+      background: var(--purple);
       color: #121417;
     }
 
@@ -647,12 +688,13 @@
     }
 
     .kpi-label { font-size: 0.7rem; color: var(--text-muted); }
-    .kpi-val { font-size: 1.1rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 0.7rem; margin-top: 3px; color: var(--text-muted); line-height: 1.3; }
+    .kpi-val { font-size: 1.08rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.69rem; margin-top: 3px; color: var(--text-muted); line-height: 1.3; }
     .up { color: var(--danger); }
     .down { color: var(--success); }
     .gold { color: var(--accent); }
     .info { color: var(--info); }
+    .purple { color: var(--purple); }
 
     .quad-grid {
       display: grid;
@@ -792,6 +834,7 @@
     .tag-amort { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
     .tag-atm { background: var(--info-dim); color: var(--info); border: 1px solid var(--info); }
     .tag-avoid { background: var(--success-dim); color: var(--success); border: 1px solid var(--success); }
+    .tag-ctrl { background: var(--purple-dim); color: var(--purple); border: 1px solid var(--purple); }
   </style>
 </head>
 <body>
@@ -824,10 +867,11 @@
       </div>
     </div>
 
-    <!-- リアルタイム事前試算パネル（払う前の影響シミュレーション） -->
+    <!-- リアルタイム事前試算パネル ＋ 名言ブレーキ -->
     <div id="sim-panel" class="sim-panel">
       <div id="sim-top" class="sim-top">現在基準値：¥600/日 許容</div>
       <div id="sim-sub" class="sim-sub">金額を打ち込むと、払う前に統計変化をシミュレーションします</div>
+      <div id="sim-quote" class="sim-quote" style="display:none;" title="タップで別の言葉に切替"></div>
     </div>
 
     <div id="cat-grid" class="cat-grid"></div>
@@ -867,7 +911,7 @@
       <button class="key-btn sub-action" data-key="BS">⌫</button>
     </div>
 
-    <!-- 2択アクション（やめる＝防衛記録 vs Confirm＝支払確定） -->
+    <!-- 2択アクション -->
     <div class="action-split-row">
       <button type="button" id="avoid-btn" class="avoid-btn" disabled>🛡️ やめる (防衛)</button>
       <button type="button" id="submit-btn" class="submit-btn">Confirm (支払う)</button>
@@ -876,7 +920,6 @@
 
   <!-- 2. 統計分析タブ -->
   <section id="view-stats" class="view">
-    <!-- 完済お祝いバナー -->
     <div id="celebrate-banner" class="banner-celebrate" style="display:none;">
       <div style="font-size:0.82rem; line-height:1.4;">
         <strong style="color:var(--accent);">🎉 裏負債 完済おめでとうございます！</strong><br>
@@ -885,10 +928,45 @@
       <button id="dismiss-celebrate-btn" class="mini-btn accent">OK</button>
     </div>
 
-    <!-- ③ ミッション中バナー -->
     <div id="mission-banner" class="banner-mission" style="display:none;"></div>
 
-    <!-- 🛡️ 見送り防衛実績カード（Reward Substitution / Streak） -->
+    <!-- 📊 コントロール期間（導入前）vs 本番（導入後）前後比較カード -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 介入効果（コントロール vs 本番）</span>
+        <span style="display:inline-flex; align-items:center; gap:4px;">
+          <span style="font-size:0.7rem;">開始日:</span>
+          <input type="date" id="start-date-picker-stats" class="date-picker" style="border-color:var(--purple); color:var(--purple);" />
+        </span>
+      </div>
+      <div id="control-summary-note" class="hint-text" style="margin-bottom:8px;">
+        開始日より前の記録を「コントロール（統計基準のみ・負債計算外）」として自動分離します。
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">1日あたり純ノイズ流出</div>
+          <div id="cmp-noise-val" class="kpi-val">--</div>
+          <div id="cmp-noise-sub" class="kpi-sub">導入前: -- → 導入後: --</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">1日あたり日常ベースライン</div>
+          <div id="cmp-daily-val" class="kpi-val">--</div>
+          <div id="cmp-daily-sub" class="kpi-sub">月換算: -- → --</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">無自覚ノイズ率 (件数比)</div>
+          <div id="cmp-ratio-val" class="kpi-val">--</div>
+          <div id="cmp-ratio-sub" class="kpi-sub">メモ無少額の割合変化</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">メリハリ度 (Gini集中)</div>
+          <div id="cmp-gini-val" class="kpi-val">--</div>
+          <div id="cmp-gini-sub" class="kpi-sub">導入前: -- → 導入後: --</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🛡️ 見送り防衛実績カード -->
     <div class="card">
       <div class="card-title">
         <span>🛡️ 見送り防衛実績（誘惑への勝利記録）</span>
@@ -963,7 +1041,7 @@
     <!-- 🛡️ 月18,000円 防衛コックピット -->
     <div class="card">
       <div class="card-title">
-        <span>🛡️ 月18,000円 防衛コックピット</span>
+        <span>🛡️ 月18,000円 防衛コックピット（本番期間）</span>
         <span id="current-month-label"></span>
       </div>
       <div class="kpi-grid">
@@ -978,14 +1056,14 @@
           <div id="kpi-xday" class="kpi-sub">枯渇予測: 余裕あり</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">日常ベースライン（特別枠除）</div>
+          <div class="kpi-label">今月 本番日常支出（特別枠除）</div>
           <div id="kpi-base" class="kpi-val">¥0</div>
           <div id="kpi-forecast" class="kpi-sub">月末着地予測: ¥0</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">今月 ATM追加出金 / 年間収支</div>
+          <div class="kpi-label">今月 ATM追加出金 / 本番累計収支</div>
           <div id="kpi-atm-month" class="kpi-val info">¥0</div>
-          <div id="kpi-ytd-net" class="kpi-sub">年間収支: ¥0</div>
+          <div id="kpi-ytd-net" class="kpi-sub">本番累計収支: ¥0</div>
         </div>
       </div>
     </div>
@@ -993,7 +1071,7 @@
     <!-- 🔍 ノイズ vs シグナル 4象限＆行動指標 -->
     <div class="card">
       <div class="card-title">
-        <span>🔍 ノイズ vs シグナル診断</span>
+        <span>🔍 本番期間 ノイズ vs シグナル診断</span>
         <span id="noise-thresh-label">純ノイズ閾値: ¥1,500以下</span>
       </div>
 
@@ -1018,14 +1096,14 @@
 
       <div class="kpi-grid" style="margin-top:8px;">
         <div class="kpi-box">
-          <div class="kpi-label">メリハリ度 (支出集中スコア)</div>
+          <div class="kpi-label">全期間 メリハリ度 (Gini)</div>
           <div id="kpi-gini-score" class="kpi-val">-- 点</div>
           <div id="kpi-gini-note" class="kpi-sub">一点豪華 vs 小銭溶かし</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">今月 ノーマネーデー (NMD)</div>
+          <div class="kpi-label">本番 ノーマネーデー (NMD)</div>
           <div id="kpi-nmd" class="kpi-val">0日 (0%)</div>
-          <div id="kpi-median-iqr" class="kpi-sub">中央値 ¥0 / IQR ¥0</div>
+          <div id="kpi-median-iqr" class="kpi-sub">全期間中央値 ¥0 / IQR ¥0</div>
         </div>
       </div>
     </div>
@@ -1043,7 +1121,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 カテゴリ別統計＆年換算インパクト</span>
-        <span>金額降順</span>
+        <span>全データ合算</span>
       </div>
       <div style="overflow-x:auto;">
         <table>
@@ -1073,19 +1151,30 @@
   <!-- 3. データ管理タブ -->
   <section id="view-data" class="view">
     <div class="card" style="display:flex; flex-direction:column; gap:8px;">
-      <div class="card-title"><span>過去データ一括テキスト登録</span><span>1行1件</span></div>
-      <div class="hint-text">
-        「日付 カテゴリ 金額 メモ(任意)」をスペースまたはカンマ区切り（末尾に <code>#ticket</code> / <code>#atm</code> / <code>#avoid</code>）：<br>
-        例：<code>2026-11-28 酒・コニャック 23500 ポールジロー1974 #ticket</code><br>
-        例：<code>12/05 おやつ 300 #avoid</code>（見送り防衛として登録）
+      <div class="card-title">
+        <span>📊 コントロール期間境界（本番開始日）</span>
+        <span id="control-count-label" class="purple">コントロール: 0件</span>
       </div>
-      <textarea id="bulk-text-input" class="bulk-area" placeholder="2026-11-28 酒・コニャック 23500 ポールジロー1974 #ticket&#10;12/05 おやつ 300 #avoid&#10;12/10 コーヒー 2000 ゲイシャ"></textarea>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span class="hint-text">この日付より前の記録はすべて「導入前コントロール」になります：</span>
+        <input type="date" id="start-date-picker-data" class="date-picker" style="border-color:var(--purple); color:var(--purple); font-size:0.82rem; padding:5px 8px;" />
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+      <div class="card-title"><span>レシート・過去データ一括テキスト登録</span><span>1行1件</span></div>
+      <div class="hint-text">
+        「日付 カテゴリ 金額 メモ(任意)」をスペースまたはカンマ区切りで入力（末尾に <code>#ticket</code> / <code>#atm</code> / <code>#avoid</code>）：<br>
+        例：<code>12/02 おやつ 320</code>（開始日より前なら自動でコントロール扱い）<br>
+        例：<code>12/08 コーヒー 1800 エチオピア豆</code>
+      </div>
+      <textarea id="bulk-text-input" class="bulk-area" placeholder="12/02 おやつ 320&#10;12/05 食事 980&#10;12/08 コーヒー 1800 エチオピア豆"></textarea>
       <button id="bulk-import-btn" class="action-btn primary">テキストから一括登録する</button>
     </div>
 
     <div class="card" style="display:flex; flex-direction:column; gap:10px;">
       <div class="card-title"><span>CSVエクスポート / インポート</span><span id="total-records-label">0件保存中</span></div>
-      <button id="export-csv-btn" class="action-btn">CSVをダウンロード（全履歴・防衛ログ含む）</button>
+      <button id="export-csv-btn" class="action-btn">CSVをダウンロード（全履歴・コントロール区分含む）</button>
       <label class="action-btn" style="display:block;">
         CSVから復元・追記インポート
         <input type="file" id="import-csv-input" accept=".csv,text/csv" style="display:none;" />
@@ -1106,7 +1195,7 @@
 
 <script>
   // ==========================================
-  // 0. 改造用パラメータ設定（ここを書き換えて調整）
+  // 0. 改造用パラメータ設定 ＆ ブレーキ名言集
   // ==========================================
   const CONFIG = {
     STORAGE_KEY: "log_ledger_records_v1",
@@ -1115,6 +1204,7 @@
     KEYPAD_MODE_KEY: "log_ledger_keypad_mode_v1",
     TARGET_KEY: "log_ledger_target_v1",
     CELEBRATE_ACK_KEY: "log_ledger_celebrate_ack_v1",
+    START_DATE_KEY: "log_ledger_start_date_v1",
 
     DEFAULT_CATEGORIES: ["おやつ", "コーヒー", "酒・コニャック", "食事", "日用品", "書籍", "交通"],
     QUICK_ADD_STEPS: [100, 500, 1000, 5000, 10000],
@@ -1136,13 +1226,33 @@
     NOISE_CLAMP_MAX: 2000,
     MISSION_NOISE_THRESHOLD: 500,     // ③ ミッション発動中の厳格純ノイズ閾値
     NOISE_EXEMPT_CATEGORIES: ["交通"],
-    REQUIRE_DOUBLE_CONFIRM_FOR_NOISE: true, // 純ノイズ（メモ無少額）時に2段階Confirmを強制
+    REQUIRE_DOUBLE_CONFIRM_FOR_NOISE: true,
 
     DEFAULT_TARGET_NAME: "次の特別枠",
     DEFAULT_TARGET_AMOUNT: 25000,
     DEFAULT_TARGET_WHY: "",
     BACKUP_REMIND_COUNT: 10
   };
+
+  // 不要なモノ（純ノイズ・衝動出金）を買おうとしたときに表示される箴言リスト（自由に追加可能）
+  const NOISE_QUOTES = [
+    { text: "渇愛から憂いが生じ、渇愛から恐れが生じる。渇愛を離れた者に憂いはなく、どうして恐れがあろうか。", author: "仏陀『ダンマパダ』" },
+    { text: "健康は最大の利得であり、足るを知ることは最上の富である。", author: "仏陀『ダンマパダ』" },
+    { text: "戦場で百万の敵に勝つよりも、ただ己れ自身に打ち克つ者こそ、最上の勝利者である。", author: "仏陀『ダンマパダ』" },
+    { text: "雨漏りする屋根を雨が突き通すように、修められていない心には貪欲が突き通す。", author: "仏陀『ダンマパダ』" },
+    { text: "あらゆる支出には、それによって諦めた『本当に欲しかった何か』という機会費用が貼り付いている。", author: "リチャード・セイラー（行動経済学）" },
+    { text: "今この瞬間の小さな快楽は、未来の自分が味わうはずだった大きな満足を不当に割り引いている。", author: "行動経済学（双曲割引）" },
+    { text: "自動操縦（システム1）で財布を開くのをやめよ。立ち止まって考えるだけで衝動の半分は消える。", author: "ダニエル・カーネマン（行動経済学）" },
+    { text: "支払いの痛みが麻痺しているなら、意識的に痛みを取り戻す仕掛けを持たねばならない。", author: "ダン・アリエリー（行動経済学）" },
+    { text: "誘惑に打ち克つ最良の方法は、意志力で耐えることではなく、誘惑の手前で自分を縛っておくことだ。", author: "ジョン・エルスター（合理性理論）" },
+    { text: "貧しいとは、少ししか持たないことではない。さらに多くを欲しがることである。", author: "セネカ『倫理書簡集』" },
+    { text: "何を買うかではなく、何を買わずに済ませられるかに、その人の自由の大きさが表れる。", author: "セネカ" },
+    { text: "市場を歩きながら『なんとまあ、私に不要なものの多いことか』と笑える者は幸いである。", author: "ソクラテス" },
+    { text: "欲望に振り回される者は、たとえ王冠を被っていても奴隷にすぎない。", author: "エピクテトス" },
+    { text: "足るを知る者は富み、強めて行う者は志あり。", author: "老子『道徳経』" },
+    { text: "五色は人の目をして盲ならしめ、難得の貨は人の行いをして妨げしむ。", author: "老子『道徳経』" },
+    { text: "小さな満足を無数に買い集める者は、たった一つの偉大な歓喜を味わう余白を失う。", author: "断章" }
+  ];
 
   // ==========================================
   // 1. インラインPWA Manifest生成
@@ -1166,6 +1276,16 @@
   // ==========================================
   // 2. データストア管理
   // ==========================================
+  function formatLocalDate(ts) {
+    const d = new Date(ts);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function formatLocalTime(ts) {
+    const d = new Date(ts);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
   let records = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || "[]");
   let avoidedRecords = JSON.parse(localStorage.getItem(CONFIG.AVOIDED_KEY) || "[]");
   let sinceBackup = Number(localStorage.getItem(CONFIG.BACKUP_COUNT_KEY) || "0");
@@ -1176,6 +1296,10 @@
     why: CONFIG.DEFAULT_TARGET_WHY
   };
   let celebratedSignature = localStorage.getItem(CONFIG.CELEBRATE_ACK_KEY) || "";
+  let interventionStartDate = localStorage.getItem(CONFIG.START_DATE_KEY) || formatLocalDate(Date.now());
+  if (!localStorage.getItem(CONFIG.START_DATE_KEY)) {
+    localStorage.setItem(CONFIG.START_DATE_KEY, interventionStartDate);
+  }
 
   let selectedCategory = CONFIG.DEFAULT_CATEGORIES[0];
   let currentAmountStr = "0";
@@ -1183,9 +1307,46 @@
   let useTicketNext = false;
   let isAtmMode = false;
   let confirmArmed = false;
-  let lastAction = null; // { type: 'spend'|'avoid', id }
+  let lastAction = null;
   let defenseToastText = "";
   let defenseToastTimer = null;
+
+  let currentQuoteIndex = Math.floor(Math.random() * NOISE_QUOTES.length);
+  let wasWarningState = false;
+
+  function pickNextQuote() {
+    if (NOISE_QUOTES.length <= 1) return;
+    let next = currentQuoteIndex;
+    while (next === currentQuoteIndex) {
+      next = Math.floor(Math.random() * NOISE_QUOTES.length);
+    }
+    currentQuoteIndex = next;
+  }
+
+  function setInterventionStartDate(newDateStr) {
+    if (!newDateStr) return;
+    interventionStartDate = newDateStr;
+    localStorage.setItem(CONFIG.START_DATE_KEY, interventionStartDate);
+    syncStartDatePickers();
+    updateDateHighlight();
+    renderSimulationPanel();
+    renderStats();
+    renderDataView();
+  }
+
+  function syncStartDatePickers() {
+    const p1 = document.getElementById("start-date-picker-stats");
+    const p2 = document.getElementById("start-date-picker-data");
+    if (p1) p1.value = interventionStartDate;
+    if (p2) p2.value = interventionStartDate;
+  }
+
+  document.getElementById("start-date-picker-stats").addEventListener("change", (e) => setInterventionStartDate(e.target.value));
+  document.getElementById("start-date-picker-data").addEventListener("change", (e) => setInterventionStartDate(e.target.value));
+
+  function isControlTimestamp(ts) {
+    return formatLocalDate(ts) < interventionStartDate;
+  }
 
   function saveAllStores() {
     records.sort((a, b) => a.timestamp - b.timestamp);
@@ -1203,16 +1364,6 @@
   function updateBackupBadge() {
     const badge = document.getElementById("backup-badge");
     badge.style.display = sinceBackup >= CONFIG.BACKUP_REMIND_COUNT ? "inline-block" : "none";
-  }
-
-  function formatLocalDate(ts) {
-    const d = new Date(ts);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  }
-
-  function formatLocalTime(ts) {
-    const d = new Date(ts);
-    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   }
 
   function getMonthKey(ts) {
@@ -1241,6 +1392,11 @@
     if (!dateStr || dateStr === todayStr) return Date.now();
     const [y, m, d] = dateStr.split("-").map(Number);
     return new Date(y, m - 1, d, 12, 0, 0).getTime();
+  }
+
+  function startOfDayTs(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
   }
 
   function escapeHtml(str) {
@@ -1292,36 +1448,43 @@
   }
 
   // ==========================================
-  // 4. 行動経済学エンジン（①〜③ + ATM直結 + 見送り防衛）
+  // 4. 行動経済学エンジン（コントロール分離 ＋ ①〜③ ＋ 防衛）
   // ==========================================
   function computeLedgerModel() {
     const now = new Date();
+    const todayStr = formatLocalDate(now.getTime());
     const curMonth = getMonthKey(now.getTime());
     const curYear = String(now.getFullYear());
     const daysInCurMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const elapsedDays = Math.max(1, now.getDate());
     const remainingDays = Math.max(1, daysInCurMonth - now.getDate() + 1);
 
-    const spendRecords = records.filter(r => !r.isAtmWithdraw);
-    const atmRecords = records.filter(r => Boolean(r.isAtmWithdraw));
-
-    const allSpendAmounts = spendRecords.map(r => r.amount);
+    const allSpendRecords = records.filter(r => !r.isAtmWithdraw);
+    const allSpendAmounts = allSpendRecords.map(r => r.amount);
     const overall = calcStats(allSpendAmounts);
+
     const outlierThreshold = allSpendAmounts.length >= 4
       ? Math.max(CONFIG.OUTLIER_MIN_FLOOR, Math.round(overall.q3 + CONFIG.OUTLIER_IQR_MULTIPLIER * overall.iqr))
       : CONFIG.OUTLIER_MIN_FLOOR;
 
     const isSpecial = (r) => !r.isAtmWithdraw && (Boolean(r.isTicket) || r.amount > outlierThreshold);
-    const dailyRecords = spendRecords.filter(r => !isSpecial(r));
-    const specialRecords = spendRecords.filter(r => isSpecial(r));
+    const allDailyRecords = allSpendRecords.filter(r => !isSpecial(r));
+    const dailyStats = calcStats(allDailyRecords.map(r => r.amount));
 
-    const dailyStats = calcStats(dailyRecords.map(r => r.amount));
-    const baseNoiseThreshold = dailyRecords.length >= 15
+    const baseNoiseThreshold = allDailyRecords.length >= 15
       ? Math.min(CONFIG.NOISE_CLAMP_MAX, Math.max(CONFIG.NOISE_CLAMP_MIN, Math.round(dailyStats.median)))
       : CONFIG.NOISE_FIXED_DEFAULT;
 
-    const startMonth = records.length > 0 ? getMonthKey(records[0].timestamp) : curMonth;
-    const months = listMonthsBetween(startMonth, curMonth);
+    const controlRecords = records.filter(r => isControlTimestamp(r.timestamp));
+    const activeRecords = records.filter(r => !isControlTimestamp(r.timestamp));
+
+    const activeSpendRecords = activeRecords.filter(r => !r.isAtmWithdraw);
+    const activeAtmRecords = activeRecords.filter(r => Boolean(r.isAtmWithdraw));
+    const activeDailyRecords = activeSpendRecords.filter(r => !isSpecial(r));
+    const activeSpecialRecords = activeSpendRecords.filter(r => isSpecial(r));
+
+    const ledgerStartMonth = interventionStartDate.slice(0, 7);
+    const effectiveEndMonth = curMonth >= ledgerStartMonth ? curMonth : ledgerStartMonth;
+    const months = listMonthsBetween(ledgerStartMonth, effectiveEndMonth);
 
     let warChest = 0;
     let shadowDebt = 0;
@@ -1329,7 +1492,6 @@
     let debtPaidEvents = 0;
     const monthlyDeductions = {};
     const ticketsByYear = {};
-    const monthlySummary = [];
 
     const addAmortizationFromNextMonth = (fromYm, shortfall) => {
       if (shortfall <= 0) return;
@@ -1354,21 +1516,36 @@
       }
     };
 
+    let totalActiveAllowanceEarned = 0;
+
     months.forEach((ym) => {
-      const mDaily = dailyRecords.filter(r => getMonthKey(r.timestamp) === ym);
-      const mSpecial = specialRecords.filter(r => getMonthKey(r.timestamp) === ym);
-      const mAtm = atmRecords.filter(r => getMonthKey(r.timestamp) === ym);
+      const [yy, mm] = ym.split("-").map(Number);
+      const daysInYm = new Date(yy, mm, 0).getDate();
+      const startDayInYm = ym === ledgerStartMonth ? Number(interventionStartDate.slice(8, 10)) : 1;
+      const activeDaysInYm = Math.max(1, daysInYm - startDayInYm + 1);
+
+      const mDaily = activeDailyRecords.filter(r => getMonthKey(r.timestamp) === ym);
+      const mSpecial = activeSpecialRecords.filter(r => getMonthKey(r.timestamp) === ym);
+      const mAtm = activeAtmRecords.filter(r => getMonthKey(r.timestamp) === ym);
 
       const mDailySum = mDaily.reduce((s, r) => s + r.amount, 0);
       const mSpecialSum = mSpecial.reduce((s, r) => s + r.amount, 0);
       const mAtmSum = mAtm.reduce((s, r) => s + r.amount, 0);
 
       const deduction = monthlyDeductions[ym] || 0;
-      const effectiveAllowance = Math.max(CONFIG.MIN_EFFECTIVE_ALLOWANCE, CONFIG.MONTHLY_ALLOWANCE - deduction);
+      const baseFullMonthAllowance = Math.max(CONFIG.MIN_EFFECTIVE_ALLOWANCE, CONFIG.MONTHLY_ALLOWANCE - deduction);
+      const effectiveMonthAllowance = Math.round(baseFullMonthAllowance * (activeDaysInYm / daysInYm));
 
-      const earnedAllowance = ym === curMonth
-        ? Math.round(effectiveAllowance * (elapsedDays / daysInCurMonth))
-        : effectiveAllowance;
+      let earnedAllowance = effectiveMonthAllowance;
+      if (ym === curMonth) {
+        if (todayStr < interventionStartDate) {
+          earnedAllowance = 0;
+        } else {
+          const elapsedActiveInCur = Math.max(1, now.getDate() - startDayInYm + 1);
+          earnedAllowance = Math.round(baseFullMonthAllowance * (elapsedActiveInCur / daysInYm));
+        }
+      }
+      totalActiveAllowanceEarned += effectiveMonthAllowance;
 
       const dailyNet = earnedAllowance - mDailySum;
       if (dailyNet >= 0) {
@@ -1420,20 +1597,20 @@
           }
         }
       });
+    });
 
-      monthlySummary.push({
-        ym,
-        dailySum: mDailySum,
-        specialSum: mSpecialSum,
-        atmSum: mAtmSum,
-        effectiveAllowance,
-        deduction
-      });
+    const chartStartMonth = records.length > 0 ? getMonthKey(records[0].timestamp) : curMonth;
+    const chartMonths = listMonthsBetween(chartStartMonth, curMonth);
+    const monthlySummary = chartMonths.map(ym => {
+      const mSp = allSpendRecords.filter(r => getMonthKey(r.timestamp) === ym);
+      const dailySum = mSp.filter(r => !isSpecial(r)).reduce((s, r) => s + r.amount, 0);
+      const specialSum = mSp.filter(r => isSpecial(r)).reduce((s, r) => s + r.amount, 0);
+      return { ym, dailySum, specialSum };
     });
 
     const ticketsUsedThisYear = ticketsByYear[curYear] || 0;
     const ticketsRemaining = Math.max(0, CONFIG.ANNUAL_TICKETS - ticketsUsedThisYear);
-    const hasMissionTrigger = specialRecords.some(r => r.isTicket) || atmRecords.length > 0;
+    const hasMissionTrigger = activeSpecialRecords.some(r => r.isTicket) || activeAtmRecords.length > 0;
     const isMissionMode = hasMissionTrigger && shadowDebt > 0;
 
     const activeNoiseThreshold = isMissionMode
@@ -1452,22 +1629,29 @@
       : warChest;
 
     const debtClearedNow = hadAnyDebt && shadowDebt === 0;
-    const celebrateSig = debtClearedNow ? `cleared_${debtPaidEvents}_${records.length}` : "";
+    const celebrateSig = debtClearedNow ? `cleared_${debtPaidEvents}_${activeRecords.length}` : "";
 
-    const curSummary = monthlySummary[monthlySummary.length - 1];
-    const curDailySpent = curSummary.dailySum;
-    const curSpecialSpent = curSummary.specialSum;
-    const curAtmSpent = curSummary.atmSum;
-    const curEffAllowance = curSummary.effectiveAllowance;
+    const curStartDay = curMonth === ledgerStartMonth ? Number(interventionStartDate.slice(8, 10)) : 1;
+    const curActiveDaysInMonth = Math.max(1, daysInCurMonth - curStartDay + 1);
+    const curDeduction = monthlyDeductions[curMonth] || 0;
+    const curFullBase = Math.max(CONFIG.MIN_EFFECTIVE_ALLOWANCE, CONFIG.MONTHLY_ALLOWANCE - curDeduction);
+    const curEffAllowance = Math.round(curFullBase * (curActiveDaysInMonth / daysInCurMonth));
+
+    const curActiveSpend = activeSpendRecords.filter(r => getMonthKey(r.timestamp) === curMonth);
+    const curDailySpent = curActiveSpend.filter(r => !isSpecial(r)).reduce((s, r) => s + r.amount, 0);
+    const curSpecialSpent = curActiveSpend.filter(r => isSpecial(r)).reduce((s, r) => s + r.amount, 0);
+    const curAtmSpent = activeAtmRecords.filter(r => getMonthKey(r.timestamp) === curMonth).reduce((s, r) => s + r.amount, 0);
+
     const curRemainingBudget = curEffAllowance - curDailySpent;
     const dailySafeToSpend = Math.round(curRemainingBudget / remainingDays);
-    const forecastDaily = Math.round((curDailySpent / elapsedDays) * daysInCurMonth);
+    const elapsedActiveInCur = Math.max(1, now.getDate() - curStartDay + 1);
+    const forecastDaily = Math.round((curDailySpent / elapsedActiveInCur) * curActiveDaysInMonth);
 
     let xDayText = "余裕あり（月末まで維持圏内）";
     if (curDailySpent >= curEffAllowance) {
       xDayText = "今月の日常枠に到達済み";
     } else if (curDailySpent > 0) {
-      const dailyBurn = curDailySpent / elapsedDays;
+      const dailyBurn = curDailySpent / elapsedActiveInCur;
       const daysUntilZero = Math.floor((curEffAllowance - curDailySpent) / dailyBurn);
       const xDate = new Date(now.getTime() + daysUntilZero * 86400000);
       if (xDate.getMonth() === now.getMonth()) {
@@ -1475,14 +1659,9 @@
       }
     }
 
-    const ytdMonths = months.filter(m => m.startsWith(curYear));
-    const ytdAllowance = ytdMonths.length * CONFIG.MONTHLY_ALLOWANCE;
-    const ytdSpent = spendRecords
-      .filter(r => formatLocalDate(r.timestamp).startsWith(curYear))
-      .reduce((s, r) => s + r.amount, 0);
-    const ytdNet = ytdAllowance - ytdSpent;
+    const activeTotalSpentAll = activeSpendRecords.reduce((s, r) => s + r.amount, 0);
+    const activeNetTotal = totalActiveAllowanceEarned - activeTotalSpentAll;
 
-    const curMonthSpendRecords = spendRecords.filter(r => getMonthKey(r.timestamp) === curMonth);
     const quad = {
       pureNoise: { sum: 0, count: 0 },
       mindfulSmall: { sum: 0, count: 0 },
@@ -1490,7 +1669,7 @@
       signal: { sum: 0, count: 0 }
     };
 
-    curMonthSpendRecords.forEach(r => {
+    curActiveSpend.forEach(r => {
       if (isSpecial(r)) {
         quad.signal.sum += r.amount;
         quad.signal.count++;
@@ -1509,38 +1688,72 @@
       }
     });
 
-    // 見送り防衛統計（Avoided Stats）
+    const controlSpendRecords = controlRecords.filter(r => !r.isAtmWithdraw);
+    let controlComparison = null;
+    if (controlSpendRecords.length > 0) {
+      const firstCtrlDateStr = formatLocalDate(controlSpendRecords[0].timestamp);
+      const ctrlStartTs = startOfDayTs(firstCtrlDateStr);
+      const activeStartTs = startOfDayTs(interventionStartDate);
+      const todayStartTs = startOfDayTs(todayStr);
+
+      const controlDays = Math.max(1, Math.round((activeStartTs - ctrlStartTs) / 86400000));
+      const activeDays = Math.max(1, Math.round((todayStartTs - activeStartTs) / 86400000) + 1);
+
+      const ctrlDailyList = controlSpendRecords.filter(r => !isSpecial(r));
+      const ctrlDailySum = ctrlDailyList.reduce((s, r) => s + r.amount, 0);
+      const ctrlNoiseList = controlSpendRecords.filter(isPureNoiseRecord);
+      const ctrlNoiseSum = ctrlNoiseList.reduce((s, r) => s + r.amount, 0);
+
+      const actDailyList = activeSpendRecords.filter(r => !isSpecial(r));
+      const actDailySum = actDailyList.reduce((s, r) => s + r.amount, 0);
+      const actNoiseList = activeSpendRecords.filter(isPureNoiseRecord);
+      const actNoiseSum = actNoiseList.reduce((s, r) => s + r.amount, 0);
+
+      controlComparison = {
+        controlDays,
+        activeDays,
+        ctrlCount: controlSpendRecords.length,
+        actCount: activeSpendRecords.length,
+        ctrlNoisePerDay: Math.round(ctrlNoiseSum / controlDays),
+        actNoisePerDay: Math.round(actNoiseSum / activeDays),
+        ctrlDailyPerDay: Math.round(ctrlDailySum / controlDays),
+        actDailyPerDay: Math.round(actDailySum / activeDays),
+        ctrlNoiseRatio: ctrlDailyList.length > 0 ? Math.round((ctrlNoiseList.length / ctrlDailyList.length) * 100) : 0,
+        actNoiseRatio: actDailyList.length > 0 ? Math.round((actNoiseList.length / actDailyList.length) * 100) : 0,
+        ctrlGini: controlSpendRecords.length >= 2 ? Math.round(calcGini(controlSpendRecords.map(r => r.amount)) * 100) : null,
+        actGini: activeSpendRecords.length >= 2 ? Math.round(calcGini(activeSpendRecords.map(r => r.amount)) * 100) : null
+      };
+    }
+
     const curMonthAvoided = avoidedRecords.filter(r => getMonthKey(r.timestamp) === curMonth);
     const curAvoidSum = curMonthAvoided.reduce((s, r) => s + r.amount, 0);
     const allAvoidSum = avoidedRecords.reduce((s, r) => s + r.amount, 0);
-    const totalResistedAndNoiseCount = avoidedRecords.length + spendRecords.filter(isPureNoiseRecord).length;
+    const totalResistedAndNoiseCount = avoidedRecords.length + activeSpendRecords.filter(isPureNoiseRecord).length;
     const avoidRate = totalResistedAndNoiseCount > 0
       ? Math.round((avoidedRecords.length / totalResistedAndNoiseCount) * 100)
       : null;
 
-    // 連続ノーノイズ日数（Pure-Noise-Free Streak）
-    const pureNoiseDates = new Set(spendRecords.filter(isPureNoiseRecord).map(r => formatLocalDate(r.timestamp)));
+    const pureNoiseDates = new Set(activeSpendRecords.filter(isPureNoiseRecord).map(r => formatLocalDate(r.timestamp)));
     let noiseFreeStreak = 0;
-    const firstTs = records.length > 0 ? records[0].timestamp : now.getTime();
-    const maxLookbackDays = Math.min(365, Math.floor((now.getTime() - firstTs) / 86400000) + 1);
+    const streakOriginTs = Math.max(startOfDayTs(interventionStartDate), records.length > 0 ? records[0].timestamp : now.getTime());
+    const maxLookbackDays = Math.max(1, Math.min(365, Math.floor((now.getTime() - streakOriginTs) / 86400000) + 1));
     for (let d = 0; d < maxLookbackDays; d++) {
       const checkStr = formatLocalDate(now.getTime() - d * 86400000);
+      if (checkStr < interventionStartDate) break;
       if (pureNoiseDates.has(checkStr)) break;
       noiseFreeStreak++;
     }
 
-    // ノーマネーデー（NMD）
-    const activeDaysSet = new Set(curMonthSpendRecords.map(r => formatLocalDate(r.timestamp)));
-    const nmdCount = Math.max(0, elapsedDays - activeDaysSet.size);
-    const nmdPct = Math.round((nmdCount / elapsedDays) * 100);
+    const activeDaysSet = new Set(curActiveSpend.map(r => formatLocalDate(r.timestamp)));
+    const nmdCount = Math.max(0, elapsedActiveInCur - activeDaysSet.size);
+    const nmdPct = Math.round((nmdCount / elapsedActiveInCur) * 100);
 
-    // メリハリ度
     const gini = calcGini(allSpendAmounts);
     const focusScore = allSpendAmounts.length >= 2 ? Math.round(gini * 100) : null;
 
     const keyEvents = [
-      ...specialRecords.map(r => ({ ...r, eventType: "special" })),
-      ...atmRecords.map(r => ({ ...r, eventType: "atm" })),
+      ...activeSpecialRecords.map(r => ({ ...r, eventType: "special" })),
+      ...activeAtmRecords.map(r => ({ ...r, eventType: "atm" })),
       ...avoidedRecords.map(r => ({ ...r, eventType: "avoid" }))
     ].sort((a, b) => a.timestamp - b.timestamp);
 
@@ -1557,15 +1770,17 @@
       debtClearedNow,
       celebrateSig,
       curEffAllowance,
-      curDeduction: curSummary.deduction,
+      curDeduction,
       curDailySpent,
       curSpecialSpent,
       curAtmSpent,
       dailySafeToSpend,
       xDayText,
       forecastDaily,
-      ytdNet,
+      activeNetTotal,
       quad,
+      controlCount: controlRecords.length,
+      controlComparison,
       curAvoidSum,
       allAvoidSum,
       avoidCountAll: avoidedRecords.length,
@@ -1576,18 +1791,23 @@
       focusScore,
       overall,
       monthlySummary,
-      specialRecords,
+      specialRecords: allSpendRecords.filter(isSpecial),
       keyEvents,
-      spendRecords
+      allSpendRecords
     };
   }
 
   // ==========================================
-  // 5. リアルタイム事前試算 & UIレンダリング（入力画面）
+  // 5. リアルタイム事前試算 & 名言ブレーキ（入力画面）
   // ==========================================
   function getActiveCategory() {
     if (isAtmMode) return "ATM追加出金";
     return document.getElementById("new-cat-input").value.trim() || selectedCategory;
+  }
+
+  function isSelectedDateControl() {
+    const dateStr = document.getElementById("record-date-input").value;
+    return Boolean(dateStr && dateStr < interventionStartDate);
   }
 
   function evaluateDraftTransaction() {
@@ -1596,9 +1816,23 @@
     const cat = getActiveCategory();
     const memo = document.getElementById("memo-input").value.trim();
     const tAmt = Math.max(1000, Number(targetConfig.amount) || CONFIG.DEFAULT_TARGET_AMOUNT);
+    const isCtrl = isSelectedDateControl();
 
     if (amt <= 0) {
-      return { state: "idle", model: m, amt: 0, isPureNoise: false };
+      return { state: isCtrl ? "control_idle" : "idle", model: m, amt: 0, isPureNoise: false, isCtrl };
+    }
+
+    if (isCtrl) {
+      const isExempt = CONFIG.NOISE_EXEMPT_CATEGORIES.includes(cat);
+      const isNoise = amt <= m.activeNoiseThreshold && !memo && !isExempt;
+      return {
+        state: "control_entry",
+        model: m,
+        amt,
+        isPureNoise: false,
+        isCtrl: true,
+        isNoiseLabel: isNoise ? "純ノイズ区分" : (amt > m.outlierThreshold ? "特別枠区分" : "日常支出区分")
+      };
     }
 
     if (isAtmMode) {
@@ -1607,6 +1841,7 @@
         model: m,
         amt,
         isPureNoise: false,
+        isCtrl: false,
         newDebt: m.shadowDebt + amt
       };
     }
@@ -1620,6 +1855,7 @@
         model: m,
         amt,
         isPureNoise: false,
+        isCtrl: false,
         usedPool,
         shortfall,
         monthlyAmort: shortfall > 0 ? Math.ceil(shortfall / CONFIG.AMORTIZATION_MONTHS) : 0
@@ -1638,6 +1874,7 @@
       model: m,
       amt,
       isPureNoise,
+      isCtrl: false,
       afterDailySafe,
       targetPct
     };
@@ -1647,6 +1884,7 @@
     const panel = document.getElementById("sim-panel");
     const topEl = document.getElementById("sim-top");
     const subEl = document.getElementById("sim-sub");
+    const quoteEl = document.getElementById("sim-quote");
     const avoidBtn = document.getElementById("avoid-btn");
     const submitBtn = document.getElementById("submit-btn");
 
@@ -1655,10 +1893,34 @@
     const tAmt = Math.max(1000, Number(targetConfig.amount) || CONFIG.DEFAULT_TARGET_AMOUNT);
     const tName = targetConfig.name || CONFIG.DEFAULT_TARGET_NAME;
 
+    // 不要なモノ（純ノイズ）または衝動的なATM追加出金に入ったら名言ブレーキを表示
+    const isWarnState = ev.state === "noise" || ev.state === "atm";
+    if (isWarnState && !wasWarningState) {
+      pickNextQuote();
+    }
+    wasWarningState = isWarnState;
+
+    if (isWarnState && NOISE_QUOTES.length > 0) {
+      const q = NOISE_QUOTES[currentQuoteIndex % NOISE_QUOTES.length];
+      quoteEl.style.display = "block";
+      quoteEl.innerHTML = `「${escapeHtml(q.text)}」<span class="sim-quote-author">―― ${escapeHtml(q.author)} <span style="opacity:0.65;">↻</span></span>`;
+    } else {
+      quoteEl.style.display = "none";
+    }
+
     panel.className = "sim-panel";
-    submitBtn.classList.remove("ticket-mode", "atm-mode", "noise-warn", "noise-armed");
-    avoidBtn.disabled = ev.amt <= 0;
-    avoidBtn.textContent = ev.amt > 0 ? `🛡️ やめる (+¥${ev.amt.toLocaleString()})` : "🛡️ やめる (防衛)";
+    submitBtn.classList.remove("ticket-mode", "atm-mode", "noise-warn", "noise-armed", "control-mode");
+    avoidBtn.disabled = ev.amt <= 0 || ev.isCtrl;
+    avoidBtn.textContent = ev.amt > 0 && !ev.isCtrl ? `🛡️ やめる (+¥${ev.amt.toLocaleString()})` : "🛡️ やめる (防衛)";
+
+    if (ev.state === "control_idle" || ev.state === "control_entry") {
+      panel.classList.add("sim-control");
+      topEl.innerHTML = `<span style="color:var(--purple);">📊 コントロール期間の日付 (${interventionStartDate}より前)</span><span>${ev.isNoiseLabel || "負債計算外"}</span>`;
+      subEl.textContent = "裏負債・軍資金には影響せず、導入前ベースライン（統計基準・前後比較）にのみ記録されます";
+      submitBtn.textContent = "📊 コントロールとして記録";
+      submitBtn.classList.add("control-mode");
+      return;
+    }
 
     if (ev.state === "idle") {
       if (defenseToastText) {
@@ -1723,13 +1985,19 @@
       return;
     }
 
-    // 自覚的小額（メモあり）または中間日常支出
     panel.classList.add("sim-mindful");
     const label = ev.state === "mindful" ? "🔵 試算：自覚的小額（メモ有）" : "📊 試算：中間日常支出";
     topEl.innerHTML = `<span style="color:var(--info);">${label}</span><span>目標の ${ev.targetPct}% 相当</span>`;
     subEl.textContent = `1日許容残額：¥${m.dailySafeToSpend.toLocaleString()}/日 → ¥${ev.afterDailySafe.toLocaleString()}/日`;
     submitBtn.textContent = "Confirm (支払う)";
   }
+
+  // 名言ボックスをタップしたら別の言葉へ切り替え
+  document.getElementById("sim-quote").addEventListener("click", (e) => {
+    e.stopPropagation();
+    pickNextQuote();
+    renderSimulationPanel();
+  });
 
   function disarmConfirm() {
     confirmArmed = false;
@@ -1743,11 +2011,19 @@
 
   function updateDateHighlight() {
     const picker = document.getElementById("record-date-input");
+    const displayCard = document.getElementById("display-card");
     const isToday = picker.value === formatLocalDate(Date.now());
-    picker.classList.toggle("is-past", !isToday);
+    const isCtrl = picker.value < interventionStartDate;
+
+    picker.classList.toggle("is-past", !isToday && !isCtrl);
+    picker.classList.toggle("is-control", isCtrl);
+    displayCard.classList.toggle("control-active", isCtrl && !isAtmMode);
   }
 
-  document.getElementById("record-date-input").addEventListener("change", updateDateHighlight);
+  document.getElementById("record-date-input").addEventListener("change", () => {
+    updateDateHighlight();
+    renderSimulationPanel();
+  });
 
   document.getElementById("date-pin-btn").addEventListener("click", () => {
     pinDate = !pinDate;
@@ -1778,6 +2054,7 @@
     newCatInput.disabled = isAtmMode;
 
     disarmConfirm();
+    updateDateHighlight();
     updateInputDisplay();
   }
 
@@ -1939,9 +2216,10 @@
     }
     bar.style.display = "flex";
     const memoPart = target.memo ? ` [${target.memo}]` : "";
+    const isCtrl = !isAvoidItem && isControlTimestamp(target.timestamp);
     const badgePart = isAvoidItem
       ? " 🛡️見送り防衛"
-      : (target.isAtmWithdraw ? " 🏧" : (target.isTicket ? " 🎫" : ""));
+      : (isCtrl ? " 📊コントロール" : (target.isAtmWithdraw ? " 🏧" : (target.isTicket ? " 🎫" : "")));
     const datePart = formatLocalDate(target.timestamp) === formatLocalDate(Date.now())
       ? formatLocalTime(target.timestamp)
       : formatLocalDate(target.timestamp);
@@ -1987,7 +2265,7 @@
   // 🛡️ 「やめる（防衛記録）」ボタン
   document.getElementById("avoid-btn").addEventListener("click", () => {
     const amount = Number(currentAmountStr);
-    if (amount <= 0) return;
+    if (amount <= 0 || isSelectedDateControl()) return;
     const category = getActiveCategory();
     const memo = document.getElementById("memo-input").value.trim();
     const dateStr = document.getElementById("record-date-input").value;
@@ -2018,12 +2296,12 @@
     updateSpecialModeButtons();
   });
 
-  // Confirm（支払確定）ボタン（純ノイズ時は2段階Confirm）
+  // Confirm（支払確定）ボタン
   document.getElementById("submit-btn").addEventListener("click", () => {
     const ev = evaluateDraftTransaction();
     if (ev.amt <= 0) return;
 
-    if (ev.isPureNoise && CONFIG.REQUIRE_DOUBLE_CONFIRM_FOR_NOISE && !confirmArmed) {
+    if (!ev.isCtrl && ev.isPureNoise && CONFIG.REQUIRE_DOUBLE_CONFIRM_FOR_NOISE && !confirmArmed) {
       confirmArmed = true;
       renderSimulationPanel();
       return;
@@ -2041,8 +2319,8 @@
       category,
       amount: ev.amt,
       memo,
-      isTicket: useTicketNext,
-      isAtmWithdraw: isAtmMode
+      isTicket: ev.isCtrl ? false : useTicketNext,
+      isAtmWithdraw: ev.isCtrl ? false : isAtmMode
     });
     lastAction = { type: "spend", id };
     defenseToastText = "";
@@ -2086,7 +2364,66 @@
   // ==========================================
   function renderStats() {
     const m = computeLedgerModel();
+    syncStartDatePickers();
     document.getElementById("current-month-label").textContent = m.curMonth;
+
+    // 📊 コントロール vs 本番 前後比較レンダリング
+    const cmp = m.controlComparison;
+    const cmpNote = document.getElementById("control-summary-note");
+    if (!cmp) {
+      cmpNote.textContent = `現在コントロール期間データ 0件（${interventionStartDate} より前の日付でレシート分を登録すると導入前後の日割り比較が出ます）`;
+      document.getElementById("cmp-noise-val").textContent = "--";
+      document.getElementById("cmp-noise-sub").textContent = "導入前: -- → 導入後: --";
+      document.getElementById("cmp-daily-val").textContent = "--";
+      document.getElementById("cmp-daily-sub").textContent = "月換算: -- → --";
+      document.getElementById("cmp-ratio-val").textContent = "--";
+      document.getElementById("cmp-ratio-sub").textContent = "メモ無少額の割合変化";
+      document.getElementById("cmp-gini-val").textContent = "--";
+      document.getElementById("cmp-gini-sub").textContent = "導入前: -- → 導入後: --";
+    } else {
+      cmpNote.innerHTML = `コントロール期間：<strong class="purple">${cmp.controlDays}日間 (${cmp.ctrlCount}件)</strong> ｜ 本番期間：<strong>${cmp.activeDays}日間 (${cmp.actCount}件)</strong>`;
+
+      const noiseEl = document.getElementById("cmp-noise-val");
+      if (cmp.ctrlNoisePerDay > 0) {
+        const diffPct = Math.round(((cmp.actNoisePerDay - cmp.ctrlNoisePerDay) / cmp.ctrlNoisePerDay) * 100);
+        noiseEl.textContent = `${diffPct >= 0 ? "+" : ""}${diffPct}%`;
+        noiseEl.className = "kpi-val " + (diffPct <= 0 ? "down" : "up");
+      } else {
+        noiseEl.textContent = `¥${cmp.actNoisePerDay}/日`;
+        noiseEl.className = "kpi-val " + (cmp.actNoisePerDay === 0 ? "down" : "up");
+      }
+      document.getElementById("cmp-noise-sub").textContent = `前 ¥${cmp.ctrlNoisePerDay}/日 → 後 ¥${cmp.actNoisePerDay}/日`;
+
+      const dailyEl = document.getElementById("cmp-daily-val");
+      if (cmp.ctrlDailyPerDay > 0) {
+        const dPct = Math.round(((cmp.actDailyPerDay - cmp.ctrlDailyPerDay) / cmp.ctrlDailyPerDay) * 100);
+        dailyEl.textContent = `${dPct >= 0 ? "+" : ""}${dPct}%`;
+        dailyEl.className = "kpi-val " + (dPct <= 0 ? "down" : "up");
+      } else {
+        dailyEl.textContent = `¥${cmp.actDailyPerDay}/日`;
+        dailyEl.className = "kpi-val";
+      }
+      document.getElementById("cmp-daily-sub").textContent =
+        `月換算 ¥${(cmp.ctrlDailyPerDay * 30).toLocaleString()} → ¥${(cmp.actDailyPerDay * 30).toLocaleString()}`;
+
+      const ratioDiff = cmp.actNoiseRatio - cmp.ctrlNoiseRatio;
+      const ratioEl = document.getElementById("cmp-ratio-val");
+      ratioEl.textContent = `${cmp.ctrlNoiseRatio}% → ${cmp.actNoiseRatio}%`;
+      ratioEl.className = "kpi-val " + (ratioDiff <= 0 ? "down" : "up");
+      document.getElementById("cmp-ratio-sub").textContent = `メモ無少額率 ${ratioDiff >= 0 ? "+" : ""}${ratioDiff}pt`;
+
+      const giniCmpEl = document.getElementById("cmp-gini-val");
+      if (cmp.ctrlGini !== null && cmp.actGini !== null) {
+        const gDiff = cmp.actGini - cmp.ctrlGini;
+        giniCmpEl.textContent = `${cmp.ctrlGini} → ${cmp.actGini}点`;
+        giniCmpEl.className = "kpi-val " + (gDiff >= 0 ? "down" : "up");
+        document.getElementById("cmp-gini-sub").textContent = `集中度 ${gDiff >= 0 ? "+" : ""}${gDiff}pt`;
+      } else {
+        giniCmpEl.textContent = cmp.ctrlGini !== null ? `前 ${cmp.ctrlGini}点` : "--";
+        giniCmpEl.className = "kpi-val";
+        document.getElementById("cmp-gini-sub").textContent = "本番2件以上で比較表示";
+      }
+    }
 
     const celebBanner = document.getElementById("celebrate-banner");
     if (m.debtClearedNow && celebratedSignature !== m.celebrateSig) {
@@ -2144,7 +2481,7 @@
 
     const noiseLostPct = ((m.quad.pureNoise.sum / tAmt) * 100).toFixed(1);
     document.getElementById("opp-cost-box").innerHTML =
-      `今月の純ノイズ（メモ無少額）：<strong class="up">¥${m.quad.pureNoise.sum.toLocaleString()}</strong> ＝ ターゲットの <strong>${noiseLostPct}%</strong> を消費`;
+      `今月本番の純ノイズ（メモ無少額）：<strong class="up">¥${m.quad.pureNoise.sum.toLocaleString()}</strong> ＝ ターゲットの <strong>${noiseLostPct}%</strong> を消費`;
 
     const softEl = document.getElementById("soft-cap-display");
     softEl.textContent = `${m.softCapNet >= 0 ? "+" : ""}¥${m.softCapNet.toLocaleString()}`;
@@ -2161,8 +2498,8 @@
     // 🛡️ 月18,000円 防衛コックピット
     document.getElementById("kpi-eff-allowance").textContent = `¥${m.curEffAllowance.toLocaleString()}`;
     document.getElementById("kpi-amort-note").textContent = m.curDeduction > 0
-      ? `②分割控除: -¥${m.curDeduction.toLocaleString()}/月`
-      : `基準 ¥${CONFIG.MONTHLY_ALLOWANCE.toLocaleString()} (控除なし)`;
+      ? `②分割控除: -¥${m.curDeduction.toLocaleString()}/月 (日割り反映)`
+      : `日割り有効枠 (満額 ¥${CONFIG.MONTHLY_ALLOWANCE.toLocaleString()})`;
 
     const safeEl = document.getElementById("kpi-daily-safe");
     safeEl.textContent = `¥${m.dailySafeToSpend.toLocaleString()}/日`;
@@ -2175,7 +2512,7 @@
     const atmMonthEl = document.getElementById("kpi-atm-month");
     atmMonthEl.textContent = `¥${m.curAtmSpent.toLocaleString()}`;
     atmMonthEl.className = "kpi-val " + (m.curAtmSpent > 0 ? "up" : "info");
-    document.getElementById("kpi-ytd-net").textContent = `年間収支: ${m.ytdNet >= 0 ? "+" : ""}¥${m.ytdNet.toLocaleString()}`;
+    document.getElementById("kpi-ytd-net").textContent = `本番累計収支: ${m.activeNetTotal >= 0 ? "+" : ""}¥${m.activeNetTotal.toLocaleString()}`;
 
     // 🔍 ノイズ vs シグナル 4象限
     document.getElementById("noise-thresh-label").textContent = `純ノイズ閾値: ¥${m.activeNoiseThreshold.toLocaleString()}以下`;
@@ -2195,7 +2532,7 @@
     }
 
     document.getElementById("kpi-nmd").textContent = `${m.nmdCount}日 (${m.nmdPct}%)`;
-    document.getElementById("kpi-median-iqr").textContent = `中央値 ¥${Math.round(m.overall.median).toLocaleString()} / IQR ¥${Math.round(m.overall.iqr).toLocaleString()}`;
+    document.getElementById("kpi-median-iqr").textContent = `全期間中央値 ¥${Math.round(m.overall.median).toLocaleString()} / IQR ¥${Math.round(m.overall.iqr).toLocaleString()}`;
 
     // 📈 月別推移グラフ
     const chartBox = document.getElementById("monthly-chart");
@@ -2220,7 +2557,7 @@
 
     // 📊 カテゴリ別パレート＆年換算インパクト
     const catGroups = {};
-    m.spendRecords.forEach(r => {
+    m.allSpendRecords.forEach(r => {
       if (!catGroups[r.category]) catGroups[r.category] = [];
       catGroups[r.category].push(r);
     });
@@ -2422,7 +2759,12 @@
       if (isAvoid) {
         parsedAvoid.push(item);
       } else {
-        parsedSpend.push({ ...item, isTicket, isAtmWithdraw });
+        const isCtrl = isControlTimestamp(ts);
+        parsedSpend.push({
+          ...item,
+          isTicket: isCtrl ? false : isTicket,
+          isAtmWithdraw: isCtrl ? false : isAtmWithdraw
+        });
       }
     });
 
@@ -2431,8 +2773,10 @@
       return;
     }
 
+    const ctrlCnt = parsedSpend.filter(r => isControlTimestamp(r.timestamp)).length;
+    const activeCnt = parsedSpend.length - ctrlCnt;
     const totalCount = parsedSpend.length + parsedAvoid.length;
-    if (!confirm(`支出 ${parsedSpend.length}件・防衛 ${parsedAvoid.length}件（計${totalCount}件）を登録しますか？`)) return;
+    if (!confirm(`コントロール ${ctrlCnt}件・本番支払 ${activeCnt}件・防衛 ${parsedAvoid.length}件（計${totalCount}件）を登録しますか？`)) return;
 
     records.push(...parsedSpend);
     avoidedRecords.push(...parsedAvoid);
@@ -2446,20 +2790,27 @@
   });
 
   function renderDataView() {
-    document.getElementById("total-records-label").textContent = `支払 ${records.length}件 / 防衛 ${avoidedRecords.length}件`;
+    syncStartDatePickers();
+    const ctrlCount = records.filter(r => isControlTimestamp(r.timestamp)).length;
+    const actCount = records.length - ctrlCount;
+    document.getElementById("control-count-label").textContent = `コントロール: ${ctrlCount}件`;
+    document.getElementById("total-records-label").textContent = `本番 ${actCount}件 / 対照 ${ctrlCount}件 / 防衛 ${avoidedRecords.length}件`;
+
     const list = document.getElementById("all-logs-list");
     list.innerHTML = "";
 
     const merged = [
       ...records.map(r => ({ ...r, _kind: "spend" })),
       ...avoidedRecords.map(r => ({ ...r, _kind: "avoid" }))
-    ].sort((a, b) => b.timestamp - a.timestamp).slice(0, 80);
+    ].sort((a, b) => b.timestamp - a.timestamp).slice(0, 100);
 
     merged.forEach(r => {
       const memoHtml = r.memo ? `<span class="log-memo">[${escapeHtml(r.memo)}]</span>` : "";
       let badgeHtml = "";
       if (r._kind === "avoid") {
         badgeHtml = `<span class="tag-pill tag-avoid">🛡️</span>`;
+      } else if (isControlTimestamp(r.timestamp)) {
+        badgeHtml = `<span class="tag-pill tag-ctrl">📊対照</span>`;
       } else if (r.isAtmWithdraw) {
         badgeHtml = `<span class="tag-pill tag-atm">🏧</span>`;
       } else if (r.isTicket) {
@@ -2524,17 +2875,18 @@
       alert("出力するデータがありません。");
       return;
     }
-    const header = "timestamp,date,time,category,amount,memo,is_ticket,is_atm,record_type\n";
+    const header = "timestamp,date,time,category,amount,memo,is_ticket,is_atm,record_type,period\n";
     const spendRows = records.map(r => {
       const safeCat = `"${String(r.category).replace(/"/g, '""')}"`;
       const safeMemo = `"${String(r.memo || "").replace(/"/g, '""')}"`;
       const rType = r.isAtmWithdraw ? "atm" : "spend";
-      return `${r.timestamp},${formatLocalDate(r.timestamp)},${formatLocalTime(r.timestamp)},${safeCat},${r.amount},${safeMemo},${r.isTicket ? 1 : 0},${r.isAtmWithdraw ? 1 : 0},${rType}`;
+      const period = isControlTimestamp(r.timestamp) ? "control" : "active";
+      return `${r.timestamp},${formatLocalDate(r.timestamp)},${formatLocalTime(r.timestamp)},${safeCat},${r.amount},${safeMemo},${r.isTicket ? 1 : 0},${r.isAtmWithdraw ? 1 : 0},${rType},${period}`;
     });
     const avoidRows = avoidedRecords.map(r => {
       const safeCat = `"${String(r.category).replace(/"/g, '""')}"`;
       const safeMemo = `"${String(r.memo || "").replace(/"/g, '""')}"`;
-      return `${r.timestamp},${formatLocalDate(r.timestamp)},${formatLocalTime(r.timestamp)},${safeCat},${r.amount},${safeMemo},0,0,avoid`;
+      return `${r.timestamp},${formatLocalDate(r.timestamp)},${formatLocalTime(r.timestamp)},${safeCat},${r.amount},${safeMemo},0,0,avoid,active`;
     });
 
     const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
@@ -2615,33 +2967,32 @@
   });
 
   document.getElementById("seed-btn").addEventListener("click", () => {
-    if (!confirm("支払・チケット・ATM出金・見送り防衛のサンプルデータを追加しますか？")) return;
+    if (!confirm("コントロール期間＋本番期間のサンプルデータを追加しますか？")) return;
     const now = Date.now();
     const day = 86400000;
     const samples = [
-      { timestamp: now - 45 * day, category: "おやつ", amount: 320, memo: "", isTicket: false, isAtmWithdraw: false },
-      { timestamp: now - 40 * day, category: "コーヒー", amount: 1800, memo: "エチオピア豆", isTicket: false, isAtmWithdraw: false },
-      { timestamp: now - 35 * day, category: "酒・コニャック", amount: 23500, memo: "ポールジロー1974", isTicket: true, isAtmWithdraw: false },
-      { timestamp: now - 25 * day, category: "食事", amount: 1100, memo: "", isTicket: false, isAtmWithdraw: false },
-      { timestamp: now - 10 * day, category: "ATM追加出金", amount: 3000, memo: "コンビニATM補充", isTicket: false, isAtmWithdraw: true },
-      { timestamp: now - 2 * day, category: "コーヒー", amount: 2200, memo: "ゲイシャ", isTicket: false, isAtmWithdraw: false }
+      { timestamp: now - 14 * day, category: "おやつ", amount: 380, memo: "", isTicket: false, isAtmWithdraw: false },
+      { timestamp: now - 11 * day, category: "食事", amount: 1200, memo: "", isTicket: false, isAtmWithdraw: false },
+      { timestamp: now - 8 * day, category: "おやつ", amount: 450, memo: "", isTicket: false, isAtmWithdraw: false },
+      { timestamp: now - 5 * day, category: "コーヒー", amount: 1900, memo: "エチオピア豆", isTicket: false, isAtmWithdraw: false },
+      { timestamp: now - 2 * day, category: "おやつ", amount: 320, memo: "", isTicket: false, isAtmWithdraw: false },
+      { timestamp: now, category: "コーヒー", amount: 2200, memo: "ゲイシャ", isTicket: false, isAtmWithdraw: false }
     ];
     samples.forEach(s => {
       records.push({ id: s.timestamp + "-" + Math.random().toString(36).slice(2, 6), ...s });
     });
     avoidedRecords.push(
-      { id: (now - 4 * day) + "-av1", timestamp: now - 4 * day, category: "おやつ", amount: 450, memo: "コンビニスイーツ見送り" },
-      { id: (now - 1 * day) + "-av2", timestamp: now - 1 * day, category: "食事", amount: 1200, memo: "なんとなく外食見送り" }
+      { id: now + "-av1", timestamp: now, category: "おやつ", amount: 420, memo: "コンビニ菓子見送り" }
     );
     saveAllStores();
     renderCategories();
     renderDataView();
     updateSpecialModeButtons();
-    alert("サンプルデータを追加しました。「統計分析」タブで挙動を確認できます。");
+    alert("サンプルデータを追加しました。「統計分析」タブでコントロール比較を確認できます。");
   });
 
   document.getElementById("wipe-btn").addEventListener("click", () => {
-    if (confirm("保存されている全データ（支払・防衛ログ）を完全に削除しますか？")) {
+    if (confirm("保存されている全データ（支払・対照・防衛ログ）を完全に削除しますか？")) {
       records = [];
       avoidedRecords = [];
       lastAction = null;
@@ -2669,6 +3020,7 @@
   });
 
   // 初期化
+  syncStartDatePickers();
   resetDateToToday();
   renderCategories();
   applyKeypadMode();
