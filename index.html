@@ -1048,7 +1048,7 @@
         </span>
       </div>
       <div id="control-summary-note" class="hint-text" style="margin-bottom:8px;">
-        開始日より前の記録を「コントロール（統計基準のみ・負債計算外）」として自動分離します。
+        開始日より前の記録を「コントロール（導入前）」、以降を「本番（導入後）」として日割り比較します。
       </div>
       <div class="kpi-grid">
         <div class="kpi-box">
@@ -1146,10 +1146,10 @@
       </div>
     </div>
 
-    <!-- 🛡️ 月18,000円 防衛コックピット -->
+    <!-- 🛡️ 月18,000円 防衛コックピット（月初からの連続帳簿） -->
     <div class="card">
       <div class="card-title">
-        <span>🛡️ 月18,000円 防衛コックピット（本番期間）</span>
+        <span>🛡️ 月18,000円 防衛コックピット（連続帳簿）</span>
         <span id="current-month-label"></span>
       </div>
       <div class="kpi-grid">
@@ -1169,9 +1169,9 @@
           <div id="kpi-forecast" class="kpi-sub">月末着地予測: ¥0</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">今月 ATM追加出金 / 本番累計収支</div>
+          <div class="kpi-label">今月 ATM追加出金 / 通算収支</div>
           <div id="kpi-atm-month" class="kpi-val info">¥0</div>
-          <div id="kpi-ytd-net" class="kpi-sub">本番累計収支: ¥0</div>
+          <div id="kpi-ytd-net" class="kpi-sub">通算収支: ¥0</div>
         </div>
       </div>
     </div>
@@ -1285,7 +1285,7 @@
         <span id="control-count-label" class="purple">コントロール: 0件</span>
       </div>
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span class="hint-text">この日付より前の記録はすべて「導入前コントロール」になります：</span>
+        <span class="hint-text">この日付より前の記録を「導入前コントロール」として前後比較します（残高計算は全期間連続）：</span>
         <input type="date" id="start-date-picker-data" class="date-picker" style="border-color:var(--purple); color:var(--purple); font-size:0.82rem; padding:5px 8px;" />
       </div>
     </div>
@@ -1946,7 +1946,7 @@
   }
 
   // ==========================================
-  // 5. 行動経済学エンジン（コントロール分離 ＋ ①〜③ ＋ 臨時収入3モード ＋ 防衛）
+  // 5. 行動経済学エンジン（コントロール比較分離 ＋ 連続残高計算 ＋ ①〜③ ＋ 臨時収入3モード ＋ 防衛）
   // ==========================================
   function computeLedgerModel() {
     const now = new Date();
@@ -1972,16 +1972,20 @@
       ? Math.min(CONFIG.NOISE_CLAMP_MAX, Math.max(CONFIG.NOISE_CLAMP_MIN, Math.round(dailyStats.median)))
       : CONFIG.NOISE_FIXED_DEFAULT;
 
+    // 前後比較用の分離（開始日より前 vs 開始日以降）と、データ最古日からの連続帳簿計算を両立
     const controlRecords = records.filter(r => isControlTimestamp(r.timestamp));
+    const postRecords = records.filter(r => !isControlTimestamp(r.timestamp));
     const activeRecords = records;
-    const activeIncomeRecords = incomeRecords.filter(r => !isControlTimestamp(r.timestamp));
+    const activeIncomeRecords = incomeRecords;
 
     const activeSpendRecords = activeRecords.filter(r => !r.isAtmWithdraw);
     const activeAtmRecords = activeRecords.filter(r => Boolean(r.isAtmWithdraw));
     const activeDailyRecords = activeSpendRecords.filter(r => !isSpecial(r));
     const activeSpecialRecords = activeSpendRecords.filter(r => isSpecial(r));
 
-    const ledgerStartMonth = interventionStartDate.slice(0, 7);
+    const earliestRecordDate = records.length > 0 ? formatLocalDate(records[0].timestamp) : interventionStartDate;
+    const ledgerStartDate = earliestRecordDate < interventionStartDate ? earliestRecordDate : interventionStartDate;
+    const ledgerStartMonth = ledgerStartDate.slice(0, 7);
     const effectiveEndMonth = curMonth >= ledgerStartMonth ? curMonth : ledgerStartMonth;
     const months = listMonthsBetween(ledgerStartMonth, effectiveEndMonth);
 
@@ -2035,7 +2039,7 @@
     months.forEach((ym) => {
       const [yy, mm] = ym.split("-").map(Number);
       const daysInYm = new Date(yy, mm, 0).getDate();
-      const startDayInYm = ym === ledgerStartMonth ? Number(interventionStartDate.slice(8, 10)) : 1;
+      const startDayInYm = ym === ledgerStartMonth ? Number(ledgerStartDate.slice(8, 10)) : 1;
       const activeDaysInYm = Math.max(1, daysInYm - startDayInYm + 1);
 
       const mDaily = activeDailyRecords.filter(r => getMonthKey(r.timestamp) === ym);
@@ -2054,7 +2058,7 @@
 
       let earnedAllowance = effectiveMonthAllowance;
       if (ym === curMonth) {
-        if (todayStr < interventionStartDate) {
+        if (todayStr < ledgerStartDate) {
           earnedAllowance = 0;
         } else {
           const elapsedActiveInCur = Math.max(1, now.getDate() - startDayInYm + 1);
@@ -2173,7 +2177,7 @@
     const debtClearedNow = hadAnyDebt && shadowDebt === 0;
     const celebrateSig = debtClearedNow ? `cleared_${debtPaidEvents}_${activeRecords.length}_${activeIncomeRecords.length}` : "";
 
-    const curStartDay = curMonth === ledgerStartMonth ? Number(interventionStartDate.slice(8, 10)) : 1;
+    const curStartDay = curMonth === ledgerStartMonth ? Number(ledgerStartDate.slice(8, 10)) : 1;
     const curActiveDaysInMonth = Math.max(1, daysInCurMonth - curStartDay + 1);
     const curDeduction = monthlyDeductions[curMonth] || 0;
     const curIncBonusAllow = monthlyIncomeAllowanceBonus[curMonth] || 0;
@@ -2208,6 +2212,10 @@
     const activeTotalSpentAll = activeSpendRecords.reduce((s, r) => s + r.amount, 0) - totalAllOffsets;
     const activeNetTotal = totalActiveAllowanceEarned - activeTotalSpentAll;
 
+    // 本番期間（開始日以降）の今月4象限診断
+    const postSpendRecords = postRecords.filter(r => !r.isAtmWithdraw);
+    const curPostSpend = postSpendRecords.filter(r => getMonthKey(r.timestamp) === curMonth);
+
     const quad = {
       pureNoise: { sum: 0, count: 0 },
       mindfulSmall: { sum: 0, count: 0 },
@@ -2215,7 +2223,7 @@
       signal: { sum: 0, count: 0 }
     };
 
-    curActiveSpend.forEach(r => {
+    curPostSpend.forEach(r => {
       if (isSpecial(r)) {
         quad.signal.sum += r.amount;
         quad.signal.count++;
@@ -2250,16 +2258,19 @@
       const ctrlNoiseList = controlSpendRecords.filter(isPureNoiseRecord);
       const ctrlNoiseSum = ctrlNoiseList.reduce((s, r) => s + r.amount, 0);
 
-      const actDailyList = activeSpendRecords.filter(r => !isSpecial(r));
-      const actDailySum = Math.max(0, actDailyList.reduce((s, r) => s + r.amount, 0) - totalAllOffsets);
-      const actNoiseList = activeSpendRecords.filter(isPureNoiseRecord);
+      const postOffsets = incomeRecords
+        .filter(r => !isControlTimestamp(r.timestamp) && r.incomeMode === "offset")
+        .reduce((s, r) => s + r.amount, 0);
+      const actDailyList = postSpendRecords.filter(r => !isSpecial(r));
+      const actDailySum = Math.max(0, actDailyList.reduce((s, r) => s + r.amount, 0) - postOffsets);
+      const actNoiseList = postSpendRecords.filter(isPureNoiseRecord);
       const actNoiseSum = actNoiseList.reduce((s, r) => s + r.amount, 0);
 
       controlComparison = {
         controlDays,
         activeDays,
         ctrlCount: controlSpendRecords.length,
-        actCount: activeSpendRecords.length,
+        actCount: postSpendRecords.length,
         ctrlNoisePerDay: Math.round(ctrlNoiseSum / controlDays),
         actNoisePerDay: Math.round(actNoiseSum / activeDays),
         ctrlDailyPerDay: Math.round(ctrlDailySum / controlDays),
@@ -2267,19 +2278,19 @@
         ctrlNoiseRatio: ctrlDailyList.length > 0 ? Math.round((ctrlNoiseList.length / ctrlDailyList.length) * 100) : 0,
         actNoiseRatio: actDailyList.length > 0 ? Math.round((actNoiseList.length / actDailyList.length) * 100) : 0,
         ctrlGini: controlSpendRecords.length >= 2 ? Math.round(calcGini(controlSpendRecords.map(r => r.amount)) * 100) : null,
-        actGini: activeSpendRecords.length >= 2 ? Math.round(calcGini(activeSpendRecords.map(r => r.amount)) * 100) : null
+        actGini: postSpendRecords.length >= 2 ? Math.round(calcGini(postSpendRecords.map(r => r.amount)) * 100) : null
       };
     }
 
     const curMonthAvoided = avoidedRecords.filter(r => getMonthKey(r.timestamp) === curMonth);
     const curAvoidSum = curMonthAvoided.reduce((s, r) => s + r.amount, 0);
     const allAvoidSum = avoidedRecords.reduce((s, r) => s + r.amount, 0);
-    const totalResistedAndNoiseCount = avoidedRecords.length + activeSpendRecords.filter(isPureNoiseRecord).length;
+    const totalResistedAndNoiseCount = avoidedRecords.length + postSpendRecords.filter(isPureNoiseRecord).length;
     const avoidRate = totalResistedAndNoiseCount > 0
       ? Math.round((avoidedRecords.length / totalResistedAndNoiseCount) * 100)
       : null;
 
-    const pureNoiseDates = new Set(activeSpendRecords.filter(isPureNoiseRecord).map(r => formatLocalDate(r.timestamp)));
+    const pureNoiseDates = new Set(postSpendRecords.filter(isPureNoiseRecord).map(r => formatLocalDate(r.timestamp)));
     let noiseFreeStreak = 0;
     const streakOriginTs = Math.max(startOfDayTs(interventionStartDate), records.length > 0 ? records[0].timestamp : now.getTime());
     const maxLookbackDays = Math.max(1, Math.min(365, Math.floor((now.getTime() - streakOriginTs) / 86400000) + 1));
@@ -2290,9 +2301,12 @@
       noiseFreeStreak++;
     }
 
-    const activeDaysSet = new Set(curActiveSpend.map(r => formatLocalDate(r.timestamp)));
-    const nmdCount = Math.max(0, elapsedActiveInCur - activeDaysSet.size);
-    const nmdPct = Math.round((nmdCount / elapsedActiveInCur) * 100);
+    const postStartMonth = interventionStartDate.slice(0, 7);
+    const curPostStartDay = curMonth === postStartMonth ? Number(interventionStartDate.slice(8, 10)) : 1;
+    const elapsedPostInCur = curMonth < postStartMonth ? 0 : Math.max(1, now.getDate() - curPostStartDay + 1);
+    const activeDaysSet = new Set(curPostSpend.map(r => formatLocalDate(r.timestamp)));
+    const nmdCount = Math.max(0, elapsedPostInCur - activeDaysSet.size);
+    const nmdPct = elapsedPostInCur > 0 ? Math.round((nmdCount / elapsedPostInCur) * 100) : 0;
 
     const gini = calcGini(allSpendAmounts);
     const focusScore = allSpendAmounts.length >= 2 ? Math.round(gini * 100) : null;
@@ -2497,8 +2511,8 @@
 
     if (ev.state === "control_idle" || ev.state === "control_entry") {
       panel.classList.add("sim-control");
-      topEl.innerHTML = `<span style="color:var(--purple);">📊 コントロール期間の日付 (${interventionStartDate}より前)</span><span>${ev.isNoiseLabel || "負債計算外"}</span>`;
-      subEl.textContent = "裏負債・軍資金には影響せず、導入前ベースライン（統計基準・前後比較）にのみ記録されます";
+      topEl.innerHTML = `<span style="color:var(--purple);">📊 コントロール期間の日付 (${interventionStartDate}より前)</span><span>${ev.isNoiseLabel || "導入前データ"}</span>`;
+      subEl.textContent = "前後比較のベースラインとして記録され、残高計算は12/1から連続集計されます";
       submitBtn.textContent = "📊 コントロールとして記録";
       submitBtn.classList.add("control-mode");
       return;
@@ -2514,7 +2528,7 @@
       }
       const noisePct = ((m.quad.pureNoise.sum / tAmt) * 100).toFixed(1);
       topEl.innerHTML = `<span>基準：¥${m.dailySafeToSpend.toLocaleString()}/日 許容</span><span style="color:var(--success);">連続ノイズゼロ ${m.noiseFreeStreak}日</span>`;
-      subEl.textContent = `今月の純ノイズ ¥${m.quad.pureNoise.sum.toLocaleString()} (目標の${noisePct}%) ｜ 軍資金 ¥${m.warChest.toLocaleString()}`;
+      subEl.textContent = `今月本番ノイズ ¥${m.quad.pureNoise.sum.toLocaleString()} (目標の${noisePct}%) ｜ 軍資金 ¥${m.warChest.toLocaleString()}`;
       submitBtn.textContent = isIncomeMode ? "💰 収入・回収を Confirm" : "Confirm (支払う)";
       if (isIncomeMode) submitBtn.classList.add("income-mode");
       return;
@@ -3154,14 +3168,14 @@
 
     renderTargetPresets(m.specialRecords);
 
-    // 🛡️ 月18,000円 防衛コックピット
+    // 🛡️ 月18,000円 防衛コックピット（連続帳簿）
     document.getElementById("kpi-eff-allowance").textContent = `¥${m.curEffAllowance.toLocaleString()}`;
     const noteParts = [];
     if (m.curDeduction > 0) noteParts.push(`控除 -¥${m.curDeduction.toLocaleString()}`);
     if (m.curIncBonusAllow > 0) noteParts.push(`臨時枠 +¥${m.curIncBonusAllow.toLocaleString()}`);
     document.getElementById("kpi-amort-note").textContent = noteParts.length > 0
       ? noteParts.join(" / ")
-      : `日割り有効枠 (満額 ¥${CONFIG.MONTHLY_ALLOWANCE.toLocaleString()})`;
+      : `基準満額 ¥${CONFIG.MONTHLY_ALLOWANCE.toLocaleString()}`;
 
     const safeEl = document.getElementById("kpi-daily-safe");
     safeEl.textContent = `¥${m.dailySafeToSpend.toLocaleString()}/日`;
@@ -3176,7 +3190,7 @@
     const atmMonthEl = document.getElementById("kpi-atm-month");
     atmMonthEl.textContent = `¥${m.curAtmSpent.toLocaleString()}`;
     atmMonthEl.className = "kpi-val " + (m.curAtmSpent > 0 ? "up" : "info");
-    document.getElementById("kpi-ytd-net").textContent = `本番累計収支: ${m.activeNetTotal >= 0 ? "+" : ""}¥${m.activeNetTotal.toLocaleString()}`;
+    document.getElementById("kpi-ytd-net").textContent = `通算収支: ${m.activeNetTotal >= 0 ? "+" : ""}¥${m.activeNetTotal.toLocaleString()}`;
 
     // 🔍 ノイズ vs シグナル 4象限
     document.getElementById("noise-thresh-label").textContent = `純ノイズ閾値: ¥${m.activeNoiseThreshold.toLocaleString()}以下`;
